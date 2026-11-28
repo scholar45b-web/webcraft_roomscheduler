@@ -1,7 +1,9 @@
 -- =====================================================================
 -- 01_schema.sql — FCSHD Room Booking System (KMK3393)
--- Creates the 5 MVP tables. Run this first, then the seed files in
--- number order (02_seed_roles_users.sql, 03_seed_rooms.sql, ...).
+-- Creates the 5 MVP tables plus the 2 stretch tables (Facility,
+-- Room_Facility). Run this first, then the seed files in number order:
+-- 02_seed_role_user.sql -> 03_seed_rooms.sql -> 04_seed_bookings.sql
+-- (05_seed_facilities.sql is optional: facilities are out of MVP scope).
 --
 -- Do NOT add CREATE DATABASE / USE lines: select the database in
 -- phpMyAdmin first (InfinityFree gives it a prefixed name like if0_...).
@@ -15,6 +17,8 @@
 --    Checks are switched off only while dropping.
 -- ---------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS Room_Facility;
+DROP TABLE IF EXISTS Facility;
 DROP TABLE IF EXISTS Booking_Approval;
 DROP TABLE IF EXISTS Booking;
 DROP TABLE IF EXISTS Room;
@@ -50,7 +54,7 @@ CREATE TABLE `User` (
   User_Created_At     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_user_role FOREIGN KEY (User_Role_ID)
     REFERENCES Role(Role_ID) ON DELETE RESTRICT        -- can't delete a role that has users
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- Room: faculty rooms / venues. Deactivated, never deleted (row 7).
@@ -63,7 +67,7 @@ CREATE TABLE Room (
   Room_Location  VARCHAR(100) NOT NULL,
   Room_Is_Active BOOLEAN      NOT NULL DEFAULT 1,      -- 1 = bookable, 0 = deactivated
   CONSTRAINT chk_room_capacity CHECK (Room_Capacity > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- Booking: one request for one room, date and time.
@@ -94,7 +98,7 @@ CREATE TABLE Booking (
   -- Speeds up the clash check and free-rooms search, which always filter
   -- by room + date + status. (AI suggestion; also serves as the FK index.)
   INDEX idx_booking_clash (Booking_Room_ID, Booking_Date, Booking_Status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- Booking_Approval: the admin's decision record, at most ONE per booking
@@ -111,7 +115,7 @@ CREATE TABLE Booking_Approval (
     REFERENCES Booking(Booking_ID) ON DELETE CASCADE,          -- no booking = no decision
   CONSTRAINT fk_approval_admin FOREIGN KEY (Booking_Approval_Admin_ID)
     REFERENCES `User`(User_ID) ON DELETE RESTRICT              -- keep who decided
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Stretch A (rows 6 and f6): facilities, drafted now, unused by the MVP
 CREATE TABLE Facility (
@@ -119,7 +123,7 @@ CREATE TABLE Facility (
   Facility_Name        VARCHAR(100) NOT NULL UNIQUE,   -- e.g. 'Projector'
   Facility_Type        VARCHAR(100) NOT NULL,          -- e.g. 'AV equipment'
   Facility_Description VARCHAR(255) NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Junction table: which facilities each room has (many-to-many)
 CREATE TABLE Room_Facility (
@@ -129,7 +133,7 @@ CREATE TABLE Room_Facility (
   Room_Facility_Notes    VARCHAR(255) NULL,
   PRIMARY KEY (Room_ID, Facility_ID),                  -- the PAIR is unique
   CONSTRAINT fk_rf_room FOREIGN KEY (Room_ID)
-    REFERENCES Room(Room_ID) ON DELETE CASCADE,
+    REFERENCES Room(Room_ID) ON DELETE RESTRICT,        -- rooms are deactivated, never deleted
   CONSTRAINT fk_rf_facility FOREIGN KEY (Facility_ID)
     REFERENCES Facility(Facility_ID) ON DELETE RESTRICT,
   CONSTRAINT chk_rf_quantity CHECK (Room_Facility_Quantity > 0)
@@ -142,6 +146,6 @@ CREATE TABLE Room_Facility (
 --   must validate the same rules anyway (it has to for friendly errors).
 -- * Working hours (8am-5pm, row 14) are checked in PHP, not here,
 --   because Head Staff are exempt (row 5).
--- * Stretch tables (Facility, Room_Facility, Venue_Feedback) are added
---   in a later file only if those features are built.
+-- * Facility and Room_Facility are created above but unused by the MVP.
+--   Venue_Feedback (stretch B) does not exist yet.
 -- =====================================================================

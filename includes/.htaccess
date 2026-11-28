@@ -1,0 +1,4 @@
+# Block web browsers from opening anything in /includes directly.
+# PHP pages can still "require" these files; only direct URL visits
+# (e.g. yoursite.com/includes/config.php) get "403 Forbidden".
+Require all denied
