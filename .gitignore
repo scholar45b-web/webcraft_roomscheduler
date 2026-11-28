@@ -1,0 +1,9 @@
+# Real database credentials — never commit (see includes/config.example.php)
+includes/config.php
+includes/config.live.php
+
+# Editor / OS clutter
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
