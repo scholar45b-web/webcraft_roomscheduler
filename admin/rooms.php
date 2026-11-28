@@ -20,12 +20,15 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <h1>Rooms</h1>
 <div class="toolbar">
-  <p class="muted"><?= count($rooms) ?> rooms. Inactive rooms can't be booked and are listed last.</p>
+  <input type="search" placeholder="Filter by code, name, type or floor" aria-label="Filter rooms"
+         data-filter-table="rooms-table" data-filter-empty="rooms-empty" autocomplete="off" style="max-width: 320px">
   <a class="btn" href="<?= e(url('admin/room_form.php')) ?>">Add room</a>
 </div>
+<p class="muted"><?= count($rooms) ?> rooms. Inactive rooms can't be booked and are listed last.</p>
+<p id="rooms-empty" class="muted" hidden>No rooms match that filter.</p>
 
 <div class="table-wrap">
-  <table>
+  <table id="rooms-table">
     <thead>
       <tr><th>Code</th><th>Name</th><th>Type</th><th>Capacity</th><th>Location</th><th>Status</th><th>Actions</th></tr>
     </thead>
@@ -53,4 +56,5 @@ require __DIR__ . '/../includes/header.php';
     </tbody>
   </table>
 </div>
+<script src="<?= e(url('assets/js/filters.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/footer.php';

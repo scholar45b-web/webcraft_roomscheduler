@@ -29,6 +29,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Don't let the browser keep copies of pages: after logging out (or
+// switching account), Back must not show the previous person's page.
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
+
 // The logged-in user as ['id' => 1001, 'name' => '...', 'role' => 'Admin'], or null.
 function current_user(): ?array
 {
@@ -51,8 +56,32 @@ function is_api_request(): bool
 // even if the link is hidden from the menu.
 function require_role($roles): array
 {
+    global $conn;
     $roles = (array)$roles;
     $user  = current_user();
+
+    // Re-read the account on every request, so an admin's changes apply
+    // at once: a deactivated user is logged out, a changed role takes
+    // effect, instead of waiting until that person logs out.
+    if ($user !== null) {
+        $stmt = $conn->prepare(
+            'SELECT u.User_Full_Name, u.User_Account_Status, r.Role_Name
+               FROM `User` u JOIN Role r ON r.Role_ID = u.User_Role_ID
+              WHERE u.User_ID = ?'
+        );
+        $stmt->bind_param('i', $user['id']);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+
+        if (!$row || $row['User_Account_Status'] !== 'Active') {
+            unset($_SESSION['user']);
+            $user = null;                       // treated as logged out below
+        } else {
+            $user['name'] = $row['User_Full_Name'];
+            $user['role'] = $row['Role_Name'];
+            $_SESSION['user'] = $user;
+        }
+    }
 
     if ($user === null) {                       // not logged in
         if (is_api_request()) {

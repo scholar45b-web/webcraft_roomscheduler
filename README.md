@@ -20,7 +20,7 @@ KMK3393 Web Programming · Group WebCraft
 
 1. Start **MySQL** in the XAMPP Control Panel.
 2. In phpMyAdmin, create a database called `fcshd_booking`, then import the
-   files in `sql/` in order: `01_schema.sql` → `02` → `03` → `04`
+   files in `sql/` in order: `01_schema.sql` → `02` → `03` → `04` → `06`
    (`05_seed_facilities.sql` is optional; facilities are out of MVP scope).
 3. Copy `includes/config.example.php` to `includes/config.php`. The XAMPP
    defaults in it work as they are.
@@ -66,3 +66,18 @@ docs/                flow diagram, AI log
 - Admins land on Requests, staff land on Find a room.
 - Every login failure (unknown email, wrong password, inactive account) shows
   the same message, so the form can't be used to find out which emails exist.
+
+**Forgot password** (needs `sql/06_password_reset.sql`)
+- The free hosting can't send email, so there is no emailed reset link.
+- "Forgot password?" on the login page saves a request (email + optional
+  note). It always shows the same "request sent" message, whether or not the
+  email has an account. Only one Pending request per account is kept.
+- Admins see the requests under **Reset requests (N)**. They set a temporary
+  password (saved together with marking the request Done, in one
+  transaction) or dismiss it, then contact the person by phone or in person.
+  This is why the account keeps a phone number.
+- **If an admin forgets their password**, another admin handles their
+  request. **If every admin is locked out**, reset one in phpMyAdmin:
+  1. Make a hash: `C:\xampp\php\php.exe -r "echo password_hash('NewPass123', PASSWORD_BCRYPT);"`
+  2. In phpMyAdmin, edit that admin's row in `User` and paste the hash into
+     `User_Password`.

@@ -51,7 +51,7 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <h1>Rooms</h1>
 
-<form class="card filters" method="get">
+<form class="card filters" method="get" data-autosubmit>
   <div class="form-row">
     <label for="type">Type</label>
     <select id="type" name="type">
@@ -91,4 +91,5 @@ require __DIR__ . '/../includes/header.php';
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
+<script src="<?= e(url('assets/js/filters.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/footer.php';

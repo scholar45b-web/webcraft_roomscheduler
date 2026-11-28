@@ -13,6 +13,11 @@
 require_once __DIR__ . '/../includes/auth.php';
 check_csrf();
 
+// Any login attempt first logs out whoever is logged in on this browser.
+// Otherwise a FAILED attempt would leave the previous user logged in, and
+// index.php would forward you into that other person's account.
+unset($_SESSION['user']);
+
 $email    = post_str('email');
 $password = $_POST['password'] ?? '';
 

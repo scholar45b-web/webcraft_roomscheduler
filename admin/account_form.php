@@ -42,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
     </div>
     <div class="form-row">
       <label for="email">Email</label>
-      <input id="email" name="email" type="email" required maxlength="100" value="<?= e($email) ?>">
+      <input id="email" name="email" type="email" required maxlength="100" value="<?= e($email) ?>" placeholder="e.g. name@fcshd.test">
     </div>
     <div class="form-row">
       <label for="phone">Phone <span class="hint">(optional)</span></label>

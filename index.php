@@ -30,13 +30,17 @@ require __DIR__ . '/includes/header.php';
   <div class="form-row">
     <label for="email">Email</label>
     <input type="email" id="email" name="email" required autocomplete="username"
+           placeholder="e.g. name@fcshd.test"
            value="<?= e(old('email')) ?>">
   </div>
   <div class="form-row">
     <label for="password">Password</label>
     <input type="password" id="password" name="password" required autocomplete="current-password">
   </div>
-  <button class="btn" type="submit">Log in</button>
+  <div class="actions">
+    <button class="btn" type="submit">Log in</button>
+    <a href="<?= e(url('forgot_password.php')) ?>">Forgot password?</a>
+  </div>
 </form>
 <p class="muted">Accounts are created by the faculty admin. Contact the faculty office if you need one.</p>
 <?php

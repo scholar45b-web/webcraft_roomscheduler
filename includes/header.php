@@ -27,6 +27,17 @@ $page_title = $page_title ?? 'Room Booking';
           <a href="<?= e(url('admin/requests.php')) ?>">Requests</a>
           <a href="<?= e(url('admin/rooms.php')) ?>">Rooms</a>
           <a href="<?= e(url('admin/accounts.php')) ?>">Accounts</a>
+          <?php
+            // Count waiting "forgot password" requests for the menu badge.
+            // try/catch: if 06_password_reset.sql isn't imported yet, show 0
+            // instead of breaking every admin page.
+            try {
+                $pendingResets = (int)$conn->query("SELECT COUNT(*) FROM Password_Reset_Request WHERE Reset_Request_Status = 'Pending'")->fetch_row()[0];
+            } catch (mysqli_sql_exception $e) {
+                $pendingResets = 0;
+            }
+          ?>
+          <a href="<?= e(url('admin/reset_requests.php')) ?>">Reset requests<?= $pendingResets ? ' (' . $pendingResets . ')' : '' ?></a>
         <?php else: ?>
           <a href="<?= e(url('staff/free_rooms.php')) ?>">Find a room</a>
           <a href="<?= e(url('staff/rooms.php')) ?>">Rooms</a>

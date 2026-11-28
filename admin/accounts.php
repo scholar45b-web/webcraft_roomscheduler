@@ -36,7 +36,8 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="toolbar">
   <form method="get" class="actions" role="search">
-    <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search name or email" aria-label="Search accounts">
+    <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search name, email or role" aria-label="Search accounts"
+           data-filter-table="accounts-table" data-filter-empty="accounts-empty" autocomplete="off">
     <button class="btn btn-secondary" type="submit">Search</button>
     <?php if ($q !== ''): ?><a class="btn btn-secondary" href="<?= e(url('admin/accounts.php')) ?>">Clear</a><?php endif; ?>
   </form>
@@ -46,8 +47,9 @@ require __DIR__ . '/../includes/header.php';
 <?php if (!$accounts): ?>
   <p class="muted">No accounts match "<?= e($q) ?>".</p>
 <?php else: ?>
+<p id="accounts-empty" class="muted" hidden>No accounts match that search.</p>
 <div class="table-wrap">
-  <table>
+  <table id="accounts-table">
     <thead>
       <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>
     </thead>
@@ -77,4 +79,5 @@ require __DIR__ . '/../includes/header.php';
   </table>
 </div>
 <?php endif; ?>
+<script src="<?= e(url('assets/js/filters.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/footer.php';
