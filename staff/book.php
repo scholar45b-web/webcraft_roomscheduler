@@ -1,38 +1,10 @@
-
 <?php
-session_start();
-
-require_once __DIR__ . '/../includes/db.php';
+// Login + Staff check (uses the shared login system in includes/auth.php)
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
 
-// 1. Check login
-if (empty($_SESSION['User_ID'])) {
-    http_response_code(401);
-    exit('Please log in first.');
-}
-
-// 2. Verify Staff role using database
-$userId = (int) $_SESSION['User_ID'];
-
-$stmt = $conn->prepare("
-    SELECT r.Role_Name
-    FROM `User` u
-    JOIN Role r ON u.User_Role_ID = r.Role_ID
-    WHERE u.User_ID = ?
-      AND u.User_Account_Status = 'Active'
-");
-
-$stmt->bind_param('i', $userId);
-$stmt->execute();
-$stmt->bind_result($roleName);
-
-$isStaff = $stmt->fetch() && $roleName === 'Staff';
-$stmt->close();
-
-if (!$isStaff) {
-    http_response_code(403);
-    exit('Staff access only.');
-}
+$currentUser = require_role('Staff');
+$userId = (int) $currentUser['id'];
 
 // 3. Get selected room ID
 $roomId = filter_input(INPUT_GET, 'room_id', FILTER_VALIDATE_INT);

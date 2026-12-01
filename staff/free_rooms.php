@@ -1,20 +1,10 @@
-
 <?php
-require_once __DIR__ . '/../includes/db.php';
+// Login + Staff check (uses the shared login system in includes/auth.php)
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
 
-session_start();
-
-// Temporary integration check.
-// Replace this with Part 1's require_role('Staff')
-// when the login module is available.
-if (
-    empty($_SESSION['User_ID']) ||
-    empty($_SESSION['User_Role_ID'])
-) {
-    http_response_code(403);
-    exit('Please log in as Staff to access room booking.');
-}
+$currentUser = require_role('Staff');
+$userId = (int) $currentUser['id'];
 
 $roomsCount = 0;
 $result = $conn->query(
