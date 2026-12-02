@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Floor G — FSKPM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // fcshd-floorG.glb is meshopt-compressed; model-viewer needs a decoder for it.
+    // This must be set BEFORE the model-viewer script below loads.
+    self.ModelViewerElement = self.ModelViewerElement || {};
+    self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js';
+
+    // Opened as fcshd-floorG-viewer.html?embed=1 (inside staff/free_rooms.php):
+    // hide this page's own title and controls, the booking page has its own.
+    if (new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embed');
+    }
+  </script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+  <style>
+    /* FCSHD + UNIMAS colours (UNIMAS Brand Manual 2022) */
+    :root { --fcshd: #00b5e2; --blue: #1f3262; --red: #cd1423; --yellow: #ffc629; }
+    /* Two backgrounds: navy blueprint (default) and light grey-green, both with grid lines */
+    body {
+      margin: 0; font-family: Poppins, Arial, sans-serif;
+      --bg: #14233C; --text: #ffffff; --muted: #b9c6dd;
+      --grid-major: rgba(255,255,255,.16); --grid-minor: rgba(255,255,255,.06);
+      background: var(--bg); color: var(--text);
+    }
+    body.light {
+      --bg: #D8DDD9; --text: #1f3262; --muted: #4a5a78;
+      --grid-major: rgba(31,50,98,.16); --grid-minor: rgba(31,50,98,.06);
+    }
+    model-viewer {
+      width: 100%; height: 80vh;
+      background-color: var(--bg);
+      /* blueprint lines: a major grid every 100px and a minor grid every 20px */
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      background-position: -1px -1px;
+      --poster-color: transparent;
+    }
+
+    /* "Floor 1" title: a sign plate whose colour changes through the FSKPM colours */
+    .title { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+             padding: 18px 16px 14px; border-bottom: 1px solid var(--grid-major); }
+    .title h1 { margin: 0; padding: 6px 18px 4px; border-radius: 6px;
+                font: 800 clamp(32px, 5vw, 52px)/1.1 Poppins, Arial, sans-serif;
+                animation: brand 14s infinite; }
+    .title p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Room labels (hotspots) */
+    .hotspot {
+      border: 0; padding: 3px 6px; border-radius: 3px;
+      background: rgba(255,255,255,.92); color: var(--blue);
+      font: 500 12px/1.2 Poppins, Arial, sans-serif; white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(31,50,98,.18);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    .hotspot.small, .hotspot.stair { font-size: 10.5px; font-weight: 400; opacity: .85; }
+    .hotspot[data-visible="false"] { opacity: .25; }
+    model-viewer.no-labels .hotspot:not(.pin) { display: none; }
+    @media (max-width: 600px) { .hotspot.small, .hotspot.stair { display: none; } }
+
+    /* "You are here" pin — a hotspot, so it can be moved with JavaScript */
+    .pin { background: none; box-shadow: none; padding: 0; transform: translateY(-100%);
+            display: flex; flex-direction: column; align-items: center; opacity: 1 !important; }
+    .pin span { background: var(--fcshd); color: #fff; font: 600 13px Poppins, Arial, sans-serif; padding: 3px 7px; border-radius: 3px; }
+    .pin i { width: 18px; height: 18px; margin-top: 4px; background: var(--fcshd); border-radius: 50% 50% 50% 0;
+              transform: rotate(-45deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+
+    /* Changing colour: the pin cycles FCSHD cyan -> UNIMAS blue -> red -> yellow */
+    @keyframes brand {
+      0%, 20%   { background-color: var(--fcshd);  color: #fff; }
+      25%, 45%  { background-color: var(--blue);   color: #fff; }
+      50%, 70%  { background-color: var(--red);    color: #fff; }
+      75%, 95%  { background-color: var(--yellow); color: var(--blue); }
+      /* blue step gets a light edge so it still stands out on the navy background */
+      100%      { background-color: var(--fcshd);  color: #fff; }
+    }
+    .pin span, .pin i { animation: brand 14s infinite; }
+    .title h1, .pin span { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+    body.light .title h1, body.light .pin span { box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .pin span, .pin i, .title h1 { animation: none; background-color: var(--fcshd); color: #fff; }
+    }
+    #loadError { display: none; margin: 16px; padding: 12px 16px; border-left: 4px solid var(--red); background: #fff4f4; color: #1f3262; }
+    .bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    select { font-size: 16px; padding: 6px; }
+    .bar input { accent-color: var(--fcshd); }
+
+    /* ---------- Room search + click (used by staff/free_rooms.php) ---------- */
+    /* Labels can be clicked. data-room = the Room_Code of that room in the database;
+       .bookable is added when the booking page says the room is active */
+    .hotspot:not(.pin) { pointer-events: auto; cursor: pointer; }
+    .hotspot.bookable { border-left: 3px solid var(--fcshd); }
+    .hotspot.hidden { display: none !important; }   /* filtered out by the room-name search */
+    .hotspot.match { background: var(--yellow); color: var(--blue); font-weight: 600; opacity: 1; }
+    .hotspot.selected { background: var(--red); color: #fff; font-weight: 600; opacity: 1;
+                        box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.4); }
+    @media (max-width: 600px) { .hotspot.small.match, .hotspot.small.selected { display: block; } }
+
+    /* Embedded: only the 3D model, filling the frame */
+    html.embed body { overflow: hidden; }
+    html.embed .title, html.embed .bar { display: none; }
+    html.embed model-viewer { height: 100vh; }
+  </style>
+</head>
+<body>
+  <header class="title">
+    <h1>Floor G</h1>
+    <p>Fakulti Sains Kognitif dan Pembangunan Manusia (FSKPM), UNIMAS</p>
+  </header>
+
+  <model-viewer id="floor"
+    src="fcshd-floorG.glb"
+    alt="3D model of FCSHD floor g with room labels"
+    camera-controls
+    camera-orbit="-25deg 50deg 100m"
+    shadow-intensity="1"
+    loading="lazy">
+    <button class="hotspot " slot="hotspot-0" data-position="-31.98m 3.6m -26.41m" data-normal="0m 1m 0m">Makmal Komputer SK-G/1</button>
+    <button class="hotspot small" slot="hotspot-1" data-position="-18.66m 3.6m -31.11m" data-normal="0m 1m 0m">Bilik Sistem</button>
+    <button class="hotspot " slot="hotspot-2" data-room="BM" data-position="-16.63m 3.6m -25.99m" data-normal="0m 1m 0m">Bilik Menunggu</button>
+    <button class="hotspot small" slot="hotspot-3" data-position="-28.15m 3.6m -11.31m" data-normal="0m 1m 0m">Lif</button>
+    <button class="hotspot small" slot="hotspot-4" data-position="-21.09m 3.6m -3.28m" data-normal="0m 1m 0m">Tandas (P)</button>
+    <button class="hotspot small" slot="hotspot-5" data-position="-27.72m 3.6m 0.23m" data-normal="0m 1m 0m">Tandas (L)</button>
+    <button class="hotspot small" slot="hotspot-6" data-position="-21.61m 3.6m 5.18m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot " slot="hotspot-7" data-room="BS" data-position="-25.47m 3.6m 14.21m" data-normal="0m 1m 0m">Bilik Sumber</button>
+    <button class="hotspot " slot="hotspot-8" data-position="0.47m 3.6m 28.05m" data-normal="0m 1m 0m">Makmal Kaunseling &amp; Pembangunan Organisasi SK-G/2</button>
+    <button class="hotspot " slot="hotspot-9" data-room="TR5" data-position="20.68m 3.6m 27.52m" data-normal="0m 1m 0m">Bilik Tutorial G/5</button>
+    <button class="hotspot small" slot="hotspot-10" data-position="31.85m 3.6m -9.55m" data-normal="0m 1m 0m">Tandas (L)</button>
+    <button class="hotspot small" slot="hotspot-11" data-position="35.04m 3.6m -9.55m" data-normal="0m 1m 0m">Tandas (P)</button>
+    <button class="hotspot small" slot="hotspot-12" data-position="41.16m 3.6m -10.09m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot " slot="hotspot-13" data-room="TR1" data-position="35.31m 3.6m -2.37m" data-normal="0m 1m 0m">Bilik Tutorial G/1</button>
+    <button class="hotspot " slot="hotspot-14" data-room="TR2" data-position="35.15m 3.6m 5.71m" data-normal="0m 1m 0m">Bilik Tutorial G/2</button>
+    <button class="hotspot " slot="hotspot-15" data-room="TR3" data-position="35.04m 3.6m 13.69m" data-normal="0m 1m 0m">Bilik Tutorial G/3</button>
+    <button class="hotspot " slot="hotspot-16" data-room="TR4" data-position="34.83m 3.6m 21.67m" data-normal="0m 1m 0m">Bilik Tutorial G/4</button>
+    <button class="hotspot " slot="hotspot-17" data-position="32.33m 3.6m 33.3m" data-normal="0m 1m 0m">Makmal Multimedia SK-G/3</button>
+    <button class="hotspot small" slot="hotspot-18" data-position="19.99m 3.6m -33.28m" data-normal="0m 1m 0m">Utiliti</button>
+    <button class="hotspot small" slot="hotspot-19" data-position="19.99m 3.6m -26.1m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot " slot="hotspot-20" data-room="SR" data-position="31.16m 3.6m -28.86m" data-normal="0m 1m 0m">Bilik Seminar</button>
+    <button class="hotspot small" slot="hotspot-21" data-position="43.13m 3.6m -22.8m" data-normal="0m 1m 0m">Saluran IT</button>
+    <button class="hotspot small" slot="hotspot-22" data-position="43.13m 3.6m -20.62m" data-normal="0m 1m 0m">Saluran Elektrik</button>
+    <button class="hotspot small" slot="hotspot-23" data-position="-14.11m 3.6m 11.62m" data-normal="0m 1m 0m">Elek.</button>
+    <button class="hotspot small" slot="hotspot-24" data-position="-14.11m 3.6m 13.74m" data-normal="0m 1m 0m">Tel.</button>
+    <button class="hotspot " slot="hotspot-25" data-position="21m 3.6m -2m" data-normal="0m 1m 0m">Bilik Perundingan 1</button>
+    <button class="hotspot small" slot="hotspot-26" data-position="-25.18m 4.1m -5.89m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-27" data-position="-11.39m 4.1m 23.11m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-28" data-position="35.57m 4.1m -16.63m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-29" data-position="10.89m 4.1m -28.6m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-30" data-position="-29.59m 4.1m -18.22m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-31" data-position="0.1m 4.1m -22.21m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-32" data-position="0.1m 4.1m -14.87m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-33" data-position="-28.63m 4.1m -41.49m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-34" data-position="44.72m 4.1m -38.28m" data-normal="0m 1m 0m">Tangga</button>
+    <div class="hotspot pin" slot="hotspot-pin" data-position="-25.81m 0.5m -6.47m" data-normal="0m 1m 0m">
+      <span>Anda berada di sini</span><i></i>
+    </div>
+  </model-viewer>
+
+  <p id="loadError">The 3D model couldn't load. Open this page through a web server
+    (for example XAMPP at <code>http://localhost/...</code>, or VS Code Live Server) with
+    <code>fcshd-floorG.glb</code> in the same folder. Opening the file directly, or in a chat file preview, blocks it.</p>
+
+  <div class="bar">
+    <label><input type="checkbox" id="toggleLabels" checked> Show room labels</label>
+    <label>Background
+      <select id="bgPick">
+        <option value="">Blueprint navy (#14233C)</option>
+        <option value="light">Light (#D8DDD9)</option>
+      </select>
+    </label>
+    <label>Move pin to
+      <select id="pinTo">
+      <option value="">Papan tanda (asal)</option>
+      <option value="makmal-komputer-sk-g-1">Makmal Komputer SK-G/1</option>
+      <option value="bilik-g-wing">Bilik (tanpa label, sayap)</option>
+      <option value="bilik-sistem">Bilik Sistem</option>
+      <option value="bilik-menunggu">Bilik Menunggu</option>
+      <option value="lif-g">Lif</option>
+      <option value="tandas-p-barat-g">Tandas (P)</option>
+      <option value="tandas-l-barat-g">Tandas (L)</option>
+      <option value="ahu-barat-g">Bilik AHU</option>
+      <option value="bilik-sumber">Bilik Sumber</option>
+      <option value="ruang-terbuka-sw">Ruang terbuka (barat daya)</option>
+      <option value="bilik-kecil-1">Bilik kecil 1</option>
+      <option value="bilik-kecil-2">Bilik kecil 2</option>
+      <option value="bilik-kecil-3">Bilik kecil 3</option>
+      <option value="bilik-kecil-4">Bilik kecil 4</option>
+      <option value="bilik-kecil-5">Bilik kecil 5</option>
+      <option value="bilik-kecil-6">Bilik kecil 6</option>
+      <option value="bilik-kecil-7">Bilik kecil 7</option>
+      <option value="bilik-kecil-8">Bilik kecil 8</option>
+      <option value="makmal-kaunseling-sk-g-2">Makmal Kaunseling &amp; Pembangunan Organisasi SK-G/2</option>
+      <option value="bilik-s1">Bilik (tanpa label, selatan 1)</option>
+      <option value="bilik-s2">Bilik (tanpa label, selatan 2)</option>
+      <option value="tutorial-g-5">Bilik Tutorial G/5</option>
+      <option value="tandas-l-timur-g">Tandas (L)</option>
+      <option value="tandas-p-timur-g">Tandas (P)</option>
+      <option value="ahu-timur-g">Bilik AHU</option>
+      <option value="tutorial-g-1">Bilik Tutorial G/1</option>
+      <option value="tutorial-g-2">Bilik Tutorial G/2</option>
+      <option value="tutorial-g-3">Bilik Tutorial G/3</option>
+      <option value="tutorial-g-4">Bilik Tutorial G/4</option>
+      <option value="makmal-multimedia-sk-g-3">Makmal Multimedia SK-G/3</option>
+      <option value="utiliti">Utiliti</option>
+      <option value="ahu-utara-g">Bilik AHU</option>
+      <option value="seminar-g">Bilik Seminar</option>
+      <option value="bilik-ne-1">Bilik (tanpa label, timur laut 1)</option>
+      <option value="bilik-ne-2">Bilik (tanpa label, timur laut 2)</option>
+      <option value="saluran-it-g">Saluran IT</option>
+      <option value="saluran-elektrik-g">Saluran Elektrik</option>
+      <option value="elektrik-g">Elek.</option>
+      <option value="telefon-g">Tel.</option>
+      <option value="perundingan-1">Bilik Perundingan 1</option>
+      <option value="tangga-barat-laut-g">Tangga (sayap barat laut)</option>
+      <option value="tangga-selatan-g">Tangga (selatan)</option>
+      <option value="tangga-timur-laut-g">Tangga (timur laut)</option>
+      <option value="tangga-pameran">Tangga (Ruang Pameran)</option>
+      <option value="tangga-lengkung">Tangga lengkung</option>
+      <option value="tangga-terbuka-1">Tangga (ruang terbuka 1)</option>
+      <option value="tangga-terbuka-2">Tangga (ruang terbuka 2)</option>
+      <option value="tangga-keluar-barat">Tangga keluar (barat)</option>
+      <option value="tangga-keluar-timur">Tangga keluar (timur)</option>
+      </select>
+    </label>
+  </div>
+
+  <script>
+    // Room centre points in metres: id: [x, z]  (same as the table)
+    const ROOMS = {"makmal-komputer-sk-g-1": [-31.98, -26.41], "bilik-g-wing": [-23.65, -36.1], "bilik-sistem": [-18.66, -31.11], "bilik-menunggu": [-16.63, -25.99], "lif-g": [-28.15, -11.31], "tandas-p-barat-g": [-21.09, -3.28], "tandas-l-barat-g": [-27.72, 0.23], "ahu-barat-g": [-21.61, 5.18], "bilik-sumber": [-25.47, 14.21], "ruang-terbuka-sw": [-25.17, 32.41], "bilik-kecil-1": [-14.85, 28.43], "bilik-kecil-2": [-10.7, 28.43], "bilik-kecil-3": [-14.85, 31.83], "bilik-kecil-4": [-10.7, 31.83], "bilik-kecil-5": [-14.85, 35.23], "bilik-kecil-6": [-10.7, 35.23], "bilik-kecil-7": [-14.85, 38.64], "bilik-kecil-8": [-10.7, 38.64], "makmal-kaunseling-sk-g-2": [0.47, 28.05], "bilik-s1": [-2.99, 36.4], "bilik-s2": [4.99, 36.4], "tutorial-g-5": [20.68, 27.52], "tandas-l-timur-g": [31.85, -9.55], "tandas-p-timur-g": [35.04, -9.55], "ahu-timur-g": [41.16, -10.09], "tutorial-g-1": [35.31, -2.37], "tutorial-g-2": [35.15, 5.71], "tutorial-g-3": [35.04, 13.69], "tutorial-g-4": [34.83, 21.67], "makmal-multimedia-sk-g-3": [32.33, 33.3], "utiliti": [19.99, -33.28], "ahu-utara-g": [19.99, -26.1], "seminar-g": [31.16, -28.86], "bilik-ne-1": [40.68, -29.39], "bilik-ne-2": [44.09, -29.39], "saluran-it-g": [43.13, -22.8], "saluran-elektrik-g": [43.13, -20.62], "elektrik-g": [-14.11, 11.62], "telefon-g": [-14.11, 13.74], "perundingan-1": [21, -2], "tangga-barat-laut-g": [-25.18, -5.89], "tangga-selatan-g": [-11.39, 23.11], "tangga-timur-laut-g": [35.57, -16.63], "tangga-pameran": [10.89, -28.6], "tangga-lengkung": [-29.59, -18.22], "tangga-terbuka-1": [0.1, -22.21], "tangga-terbuka-2": [0.1, -14.87], "tangga-keluar-barat": [-28.63, -41.49], "tangga-keluar-timur": [44.72, -38.28]};
+    const START = [-25.81, -6.47]; // where the wall sign is
+
+    const mv = document.getElementById('floor');
+    const sel = document.getElementById('pinTo');
+
+    document.getElementById('bgPick').addEventListener('change', e => {
+      document.body.classList.toggle('light', e.target.value === 'light');
+    });
+
+    document.getElementById('toggleLabels').addEventListener('change', e => {
+      mv.classList.toggle('no-labels', !e.target.checked);
+    });
+
+    function movePin(id) {
+      const [x, z] = ROOMS[id] || START;
+      mv.updateHotspot({ name: 'hotspot-pin', position: `${x}m 0.5m ${z}m` });
+      mv.cameraTarget = `${x}m 0m ${z}m`;
+      mv.cameraOrbit = '-25deg 50deg 45m';
+      sel.value = ROOMS[id] ? id : '';
+    }
+    sel.addEventListener('change', () => {
+      movePin(sel.value);
+      history.replaceState(null, '', sel.value ? '#' + sel.value : location.pathname);
+    });
+    // Open the page as viewer.html#tutorial-1-3 to start with the pin in that room
+    // Show a clear message instead of a blank box if the model file can't be fetched
+    mv.addEventListener('error', () => { document.getElementById('loadError').style.display = 'block'; });
+    mv.addEventListener('load', () => { if (location.hash) movePin(location.hash.slice(1)); });
+
+    // ---------- Room search + click (used by staff/free_rooms.php) ----------
+    // Same code as fcshd-floor1-viewer.html. The booking page talks to this page through window.floorMap:
+    //   floorMap.setRoomNames({BME1: 'Bilik Mesyuarat Event 1', ...})  ACTIVE rooms from the database
+    //   floorMap.filter('percetakan')   show only matching labels (highlighted), hide the rest
+    //   floorMap.onPick = fn            called with {label, code} when a room is clicked
+    const labels = [...mv.querySelectorAll('.hotspot:not(.pin)')];
+    let roomNames = {};   // Room_Code -> Room_Name
+
+    // [x, z] of a label, read from its data-position ("x y z" in metres)
+    function labelXZ(btn) {
+      const [x, , z] = btn.dataset.position.split(' ').map(parseFloat);
+      return [x, z];
+    }
+
+    // Move the camera over a room (without moving the "you are here" pin)
+    function focusLabel(btn) {
+      const [x, z] = labelXZ(btn);
+      mv.cameraTarget = `${x}m 0m ${z}m`;
+      mv.cameraOrbit = '-25deg 50deg 45m';
+    }
+
+    // A label matches if the text is in its model name, room code or database name
+    function labelMatches(btn, text) {
+      const code = btn.dataset.room || '';
+      return [btn.textContent, code, roomNames[code] || ''].join(' ').toLowerCase().includes(text);
+    }
+
+    function filterLabels(text) {
+      text = (text || '').trim().toLowerCase();
+      const matches = [];
+      labels.forEach(btn => {
+        const hit = text !== '' && labelMatches(btn, text);
+        btn.classList.toggle('match', hit);
+        btn.classList.toggle('hidden', text !== '' && !hit);
+        if (!hit) btn.classList.remove('selected');
+        if (hit) matches.push(btn);
+      });
+      if (matches.length === 1) focusLabel(matches[0]);
+      return matches.length;
+    }
+
+    function pickLabel(btn) {
+      labels.forEach(b => b.classList.toggle('selected', b === btn));
+      focusLabel(btn);
+      if (typeof window.floorMap.onPick === 'function') {
+        window.floorMap.onPick({ label: btn.textContent.trim(), code: btn.dataset.room || '' });
+      }
+    }
+
+    // 1. Clicking a label
+    labels.forEach(btn => btn.addEventListener('click', () => pickLabel(btn)));
+
+    // 2. Clicking the floor itself: pick the nearest visible label within 6 m.
+    //    A drag (to turn the camera) is not a click, so it is ignored.
+    let downAt = null;
+    mv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+    mv.addEventListener('click', e => {
+      if (e.target.closest('.hotspot')) return;            // handled above
+      if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+      const hit = mv.positionAndNormalFromPoint(e.clientX, e.clientY);
+      if (!hit) return;                                     // clicked the background
+      let best = null, bestDist = 6;
+      labels.forEach(btn => {
+        if (btn.classList.contains('hidden')) return;
+        const [x, z] = labelXZ(btn);
+        const d = Math.hypot(x - hit.position.x, z - hit.position.z);
+        if (d < bestDist) { best = btn; bestDist = d; }
+      });
+      if (best) pickLabel(best);
+    });
+
+    window.floorMap = {
+      setRoomNames(map) {
+        roomNames = map || {};
+        // blue edge only on labels whose room is active (bookable) in the database
+        labels.forEach(btn => btn.classList.toggle('bookable', !!roomNames[btn.dataset.room]));
+      },
+      filter: filterLabels,
+      onPick: null
+    };
+  </script>
+</body>
+</html>

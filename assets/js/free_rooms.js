@@ -6,6 +6,117 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!form) return;
 
+    // ---------- 3D floor maps (the iframe at the bottom of the page) ----------
+    // The map pages are on the same site, so this page can call the
+    // window.floorMap functions they define (see fcshd-floor1-viewer.html).
+    // One iframe is used; its src changes when another floor is shown.
+    const frame = document.getElementById('floorMap');
+    const nameInput = document.getElementById('room_name');
+    const floorSelect = document.getElementById('floor');
+    const mapPick = document.getElementById('mapPick');
+    const mapNotice = document.getElementById('mapNotice');
+    const floorTabs = document.querySelectorAll('[data-map-floor]');
+
+    if (frame) {
+        const maps = JSON.parse(frame.dataset.maps || '{}');              // {"Floor 1": ".../fcshd-floor1-viewer.html?embed=1", ...}
+        const roomNames = JSON.parse(frame.dataset.rooms || '{}');        // {TR6: "Tutorial Room 6", ...}
+        const roomFloors = JSON.parse(frame.dataset.roomFloors || '{}');  // {TR6: "Floor 1", ...} = which MAP shows the room
+
+        // The floor shown on the map right now
+        const currentFloor = function () {
+            return frame.dataset.floor;
+        };
+
+        // The map's functions, or null while it is still loading
+        const getMap = function () {
+            try {
+                return frame.contentWindow.floorMap || null;
+            } catch (err) {
+                return null;
+            }
+        };
+
+        // Show the map of one floor (does nothing if it is already showing)
+        const showFloor = function (floor) {
+            if (!maps[floor]) return;
+            frame.hidden = false;
+            mapNotice.hidden = true;
+            floorTabs.forEach(function (tab) {
+                tab.setAttribute('aria-pressed', tab.dataset.mapFloor === floor ? 'true' : 'false');
+            });
+            if (floor === currentFloor()) return;
+            frame.dataset.floor = floor;
+            frame.title = '3D map of ' + floor;
+            frame.src = maps[floor];       // connectMap() runs again when it has loaded
+            mapPick.textContent = '';
+        };
+
+        // Map -> search bar: a room was clicked on the map
+        const onPick = function (room) {
+            const dbName = roomNames[room.code];
+            if (!dbName) {
+                mapPick.textContent = room.label + ' is not a bookable room.';
+                return;
+            }
+            nameInput.value = dbName;
+            // "All floors": the room name already narrows the search, and a few
+            // rooms' floor in the database differs from the map they are on.
+            floorSelect.value = '';
+            getMap().filter(dbName);
+            mapPick.textContent = 'Selected: ' + room.label + ' (' + dbName + ', ' + room.code + ').'
+                + ' Choose a date and press Search Rooms to book it.';
+        };
+
+        const connectMap = function () {
+            const map = getMap();
+            if (!map) return;
+            map.setRoomNames(roomNames);
+            map.onPick = onPick;
+            map.filter(nameInput.value);
+        };
+        frame.addEventListener('load', connectMap);
+        connectMap();   // in case the map finished loading before this script ran
+
+        // Floor buttons above the map
+        floorTabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                showFloor(tab.dataset.mapFloor);
+            });
+        });
+
+        // Search bar -> map: typing a name hides labels that don't match.
+        // If the matching rooms are all on another floor, show that floor's map.
+        nameInput.addEventListener('input', function () {
+            mapPick.textContent = '';
+            const text = nameInput.value.trim().toLowerCase();
+
+            if (text !== '' && floorSelect.value === '') {
+                const floors = Object.keys(roomNames)
+                    .filter(code => (code + ' ' + roomNames[code]).toLowerCase().includes(text))
+                    .map(code => roomFloors[code]);
+                if (floors.length && !floors.includes(currentFloor())) {
+                    const other = floors.find(f => maps[f]);
+                    if (other) showFloor(other);   // filter is applied when it has loaded
+                }
+            }
+
+            const map = getMap();
+            if (map) map.filter(nameInput.value);
+        });
+
+        // Floor dropdown -> map: show that floor, or a note if it has no 3D model
+        floorSelect.addEventListener('change', function () {
+            const floor = floorSelect.value;
+            if (floor === '' || maps[floor]) {
+                showFloor(floor || currentFloor());
+                return;
+            }
+            frame.hidden = true;
+            mapNotice.hidden = false;
+            mapNotice.textContent = 'There is no 3D map for ' + floor + ' yet.';
+        });
+    }
+
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
 
