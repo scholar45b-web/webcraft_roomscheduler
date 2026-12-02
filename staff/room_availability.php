@@ -1,11 +1,13 @@
 <?php
 /*
  * staff/room_availability.php — one room's free and booked times on ONE
- * chosen day (Staff). Opened from "Check availability" on staff/rooms.php.
+ * chosen day (Staff). Opened from "See available times" on a result card
+ * in Find a room (staff/free_rooms.php), with the searched date filled in.
  *
  * IN:     GET id (Room_ID), GET date (YYYY-MM-DD, defaults to today)
- * TABLE:  READ Room, READ Booking
- * OUT:    the working day 08:00-17:00 split into Free / Booked blocks;
+ * TABLE:  READ Room, READ Booking, READ Room_Facility JOIN Facility
+ * OUT:    a stats bar (capacity, floor, type and the room's facilities);
+ *         the working day 08:00-17:00 split into Free / Booked blocks;
  *         each Free block links to book.php with the room, date and times
  *         filled in
  *
@@ -98,6 +100,22 @@ foreach ($blocks as &$block) {
 }
 unset($block);   // break the & reference left by the loop
 
+// ---------- The room's facilities (for the stats bar) ----------
+// Room_Facility is the junction table between Room and Facility
+// (many-to-many): one row per facility the room has, with how many.
+$stmt = $conn->prepare(
+    'SELECT f.Facility_Name, f.Facility_Description,
+            rf.Room_Facility_Quantity, rf.Room_Facility_Notes
+       FROM Room_Facility rf
+       JOIN Facility f ON f.Facility_ID = rf.Facility_ID
+      WHERE rf.Room_ID = ?
+      ORDER BY f.Facility_Type, f.Facility_Name'
+);
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$facilities = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
 $prevDay = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
 $dayUrl  = static function (string $day) use ($id): string {
@@ -108,9 +126,36 @@ $page_title = 'Availability · ' . $room['Room_Name'];
 require __DIR__ . '/../includes/header.php';
 ?>
 <h1><?= e($room['Room_Name']) ?> <span class="muted">(<?= e($room['Room_Code']) ?>)</span></h1>
-<p class="muted">
-  <?= e($room['Room_Type']) ?> · up to <?= e($room['Room_Capacity']) ?> people · <?= e($room['Room_Location']) ?>
-</p>
+
+<!-- Stats bar: the room's basics, then one tile per facility (from Room_Facility) -->
+<section class="stats-bar" aria-label="Room details and facilities">
+  <div class="stat">
+    <span class="stat-value"><?= e($room['Room_Capacity']) ?></span>
+    <span class="stat-label">people max</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value"><?= e($room['Room_Location']) ?></span>
+    <span class="stat-label">floor</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value stat-text"><?= e($room['Room_Type']) ?></span>
+    <span class="stat-label">room type</span>
+  </div>
+  <?php foreach ($facilities as $f): ?>
+    <div class="stat stat-facility" title="<?= e($f['Facility_Description'] ?? '') ?>">
+      <span class="stat-value"><?= e($f['Room_Facility_Quantity']) ?> ×</span>
+      <span class="stat-label"><?= e($f['Facility_Name']) ?></span>
+      <?php if ($f['Room_Facility_Notes']): ?>
+        <span class="stat-note"><?= e($f['Room_Facility_Notes']) ?></span>
+      <?php endif; ?>
+    </div>
+  <?php endforeach; ?>
+  <?php if (!$facilities): ?>
+    <div class="stat stat-facility">
+      <span class="stat-label">No facilities listed for this room</span>
+    </div>
+  <?php endif; ?>
+</section>
 
 <?php if ($error): ?>
   <div class="alert alert-error" role="alert"><?= e($error) ?></div>
@@ -171,7 +216,7 @@ require __DIR__ . '/../includes/header.php';
   </table>
 </div>
 
-<p><a href="<?= e(url('staff/rooms.php')) ?>">&larr; Back to rooms</a></p>
+<p><a href="<?= e(url('staff/free_rooms.php')) ?>">&larr; Back to Find a room</a></p>
 
 <script src="<?= e(url('assets/js/filters.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/footer.php';

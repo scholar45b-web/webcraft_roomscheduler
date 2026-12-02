@@ -44,7 +44,6 @@ $page_title = $page_title ?? 'Room Booking';
           <a href="<?= e(url('admin/reset_requests.php')) ?>">Reset requests<?= $pendingResets ? ' (' . $pendingResets . ')' : '' ?></a>
         <?php else: ?>
           <a href="<?= e(url('staff/free_rooms.php')) ?>">Find a room</a>
-          <a href="<?= e(url('staff/rooms.php')) ?>">Rooms</a>
           <a href="<?= e(url('staff/my_bookings.php')) ?>">My bookings</a>
         <?php endif; ?>
         <?php // Clicking your own name opens the change-password page ?>

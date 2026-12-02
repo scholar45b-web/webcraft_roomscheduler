@@ -224,6 +224,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 link.href = 'book.php?' + bookingParams.toString();
                 link.textContent = 'Book this';
 
+                // This room's whole day (free and booked times) on the searched
+                // date, plus its facilities: staff/room_availability.php
+                const timesLink = document.createElement('a');
+                timesLink.className = 'btn btn-small btn-secondary';
+                timesLink.href = 'room_availability.php?' + new URLSearchParams({
+                    id: room.Room_ID,
+                    date: date
+                }).toString();
+                timesLink.textContent = 'See available times';
+
+                const buttons = document.createElement('p');
+                buttons.className = 'actions';
+                buttons.append(link, timesLink);
+
                 card.append(
                     heading,
                     code,
@@ -232,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     location,
                     slots,
                     pending,
-                    link
+                    buttons
                 );
 
                 results.appendChild(card);
