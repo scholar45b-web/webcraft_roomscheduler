@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             result.data.forEach(function (room) {
                 const card = document.createElement('div');
-                card.className = 'room-card';
+                card.className = 'card';
 
                 const heading = document.createElement('h3');
                 heading.textContent = room.Room_Name;
@@ -85,7 +85,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 location.textContent =
                     'Location: ' + room.Room_Location;
 
+                // Times already taken that day (Approved bookings only)
+                const slots = document.createElement('p');
+                slots.className = 'muted';
+                slots.textContent = room.Booked_Slots && room.Booked_Slots.length
+                    ? 'Already booked: ' + room.Booked_Slots.join(', ')
+                    : 'No approved bookings on this day.';
+
+                // Someone else has a Pending request for the same time
+                const pending = document.createElement('p');
+                if (room.Has_Pending) {
+                    pending.className = 'badge badge-pending';
+                    pending.textContent = 'Others have requested this time — you would be queued';
+                }
+
                 const link = document.createElement('a');
+                link.className = 'btn btn-small';
 
                 const bookingParams = new URLSearchParams({
                     room_id: room.Room_ID,
@@ -104,6 +119,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     type,
                     capacity,
                     location,
+                    slots,
+                    pending,
                     link
                 );
 

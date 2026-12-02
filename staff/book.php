@@ -75,7 +75,9 @@ function h($value) {
 // 7. Load shared booking form
 $mode = 'new';
 
-$rooms = [$room];
+// Every active room in the dropdown, with the one picked on the search
+// page pre-selected, so the user can still switch room here.
+$rooms = active_rooms($conn);
 
 $oldInput = [
     'room_id' => $roomId,
@@ -91,54 +93,17 @@ $errors = [];
 
 $actionUrl = 'booking_save.php';
 
+// Shared <head>, CSS link and nav bar
+$page_title = 'Book a Room';
+require __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<h1>Room Booking</h1>
 
-<head>
-    <meta charset="UTF-8">
+<?php require __DIR__ . '/../includes/booking_form.php'; ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+<p>
+    <a href="free_rooms.php">Back to room search</a>
+</p>
 
-    <title>Book a Room</title>
-</head>
-
-<body>
-
-    <h1>Room Booking</h1>
-
-    <h2>Selected Room Information</h2>
-
-    <p>
-        Room Name:
-        <strong><?= h($room['Room_Name']) ?></strong>
-    </p>
-
-    <p>
-        Room Code:
-        <?= h($room['Room_Code']) ?>
-    </p>
-
-    <p>
-        Maximum Capacity:
-        <?= h($room['Room_Capacity']) ?>
-    </p>
-
-    <hr>
-
-    <?php
-    require __DIR__ . '/../includes/booking_form.php';
-    ?>
-
-    <p>
-        <a href="free_rooms.php">
-            Back to room search
-        </a>
-    </p>
-
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php';

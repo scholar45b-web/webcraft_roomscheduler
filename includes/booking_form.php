@@ -1,4 +1,3 @@
-
 <?php
 /**
  * booking_form.php
@@ -69,7 +68,7 @@ $submitLabel = [
 $actionUrl = $actionUrl ?? 'booking_save.php';
 ?>
 
-<section class="booking-form-section">
+<section class="booking-form-section card form-narrow">
 
     <h2><?= $escape($formTitle) ?></h2>
 
@@ -94,27 +93,36 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                    value="<?= $escape($booking['Booking_ID']) ?>">
         <?php endif; ?>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="room_id">Select Room</label>
 
             <select name="room_id" id="room_id" required>
                 <option value="">-- Select a room --</option>
 
-                <?php foreach (($rooms ?? []) as $room): ?>
+                <?php
+                // $opt, not $room: this file is included, so it shares
+                // variables with the page and must not overwrite its $room.
+                $selectedCapacity = null;
+                foreach (($rooms ?? []) as $opt):
+                    $isSelected = (string)$formData['room_id'] === (string)$opt['Room_ID'];
+                    if ($isSelected) {
+                        $selectedCapacity = (int)$opt['Room_Capacity'];
+                    }
+                ?>
                     <option
-                        value="<?= $escape($room['Room_ID']) ?>"
-                        <?= (string)$formData['room_id'] ===
-                            (string)$room['Room_ID'] ? 'selected' : '' ?>>
-                        <?= $escape($room['Room_Code']) ?>
-                        - <?= $escape($room['Room_Name']) ?>
-                        (Capacity: <?= $escape($room['Room_Capacity']) ?>)
+                        value="<?= $escape($opt['Room_ID']) ?>"
+                        data-capacity="<?= $escape($opt['Room_Capacity']) ?>"
+                        <?= $isSelected ? 'selected' : '' ?>>
+                        <?= $escape($opt['Room_Code']) ?>
+                        - <?= $escape($opt['Room_Name']) ?>
+                        (Capacity: <?= $escape($opt['Room_Capacity']) ?>)
                     </option>
                 <?php endforeach; ?>
 
             </select>
         </div>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="title">Booking Title / Purpose</label>
 
             <input
@@ -126,7 +134,7 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 required>
         </div>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="date">Booking Date</label>
 
             <input
@@ -138,7 +146,7 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 required>
         </div>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="start_time">Start Time</label>
 
             <input
@@ -151,7 +159,7 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 required>
         </div>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="end_time">End Time</label>
 
             <input
@@ -164,19 +172,28 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 required>
         </div>
 
-        <div class="form-group">
-            <label for="attendee_count">Number of Attendees</label>
+        <div class="form-row">
+            <label for="attendee_count">
+                Number of Attendees
+                <span class="hint" id="capacityHint"><?= $selectedCapacity
+                    ? '(maximum ' . $escape($selectedCapacity) . ' for this room)' : '' ?></span>
+            </label>
 
+            <!-- max = the selected room's capacity, so the browser stops a
+                 too-big number before submitting; booking_save.php still
+                 checks it on the server. booking_form.js updates max and the
+                 hint when a different room is picked. -->
             <input
                 type="number"
                 id="attendee_count"
                 name="attendee_count"
                 min="1"
+                <?= $selectedCapacity ? 'max="' . $escape($selectedCapacity) . '"' : '' ?>
                 value="<?= $escape($formData['attendee_count']) ?>"
                 required>
         </div>
 
-        <div class="form-group">
+        <div class="form-row">
             <label for="special_requests">Special Requests (Optional)</label>
 
             <textarea
@@ -185,9 +202,11 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 rows="4"><?= $escape($formData['special_requests']) ?></textarea>
         </div>
 
-        <button type="submit">
+        <button class="btn" type="submit">
             <?= $escape($submitLabel) ?>
         </button>
 
     </form>
 </section>
+
+<script src="<?= $escape(url('assets/js/booking_form.js')) ?>" defer></script>

@@ -77,7 +77,7 @@ $room = null;
 if ($roomId && $roomId > 0) {
 
     $stmt = $conn->prepare("
-        SELECT Room_ID, Room_Name, Room_Capacity
+        SELECT Room_ID, Room_Code, Room_Name, Room_Capacity
         FROM Room
         WHERE Room_ID = ?
           AND Room_Is_Active = 1
@@ -213,11 +213,9 @@ if (empty($errors)) {
 // 11. Display errors and preserve form values
 // --------------------------------------------------
 
-$rooms = [];
-
-if ($room) {
-    $rooms[] = $room;
-}
+// Every active room, so after an error (e.g. too many attendees) the user
+// can pick a different, bigger room. Their chosen room stays selected.
+$rooms = active_rooms($conn);
 
 $mode = $mode === 'again' ? 'again' : 'new';
 
@@ -233,26 +231,17 @@ $oldInput = [
 
 $actionUrl = 'booking_save.php';
 
+// Shared <head>, CSS link and nav bar
+$page_title = 'Booking Not Submitted';
+require __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Booking Error</title>
-</head>
-<body>
+<h1>Booking Not Submitted</h1>
 
-    <h1>Booking Not Submitted</h1>
+<?php require __DIR__ . '/../includes/booking_form.php'; ?>
 
-    <?php
-    require __DIR__ . '/../includes/booking_form.php';
-    ?>
+<p>
+    <a href="free_rooms.php">Back to room search</a>
+</p>
 
-    <p>
-        <a href="free_rooms.php">Back to room search</a>
-    </p>
-
-</body>
-</html>
+<?php require __DIR__ . '/../includes/footer.php';

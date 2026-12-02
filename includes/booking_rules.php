@@ -1,4 +1,3 @@
-
 <?php
 /**
  * booking_rules.php
@@ -54,6 +53,21 @@ function validate_booking($date, $startTime, $endTime, $attendeeCount = null)
     }
 
     return $errors;
+}
+
+
+/**
+ * All bookable rooms, for the room dropdown in booking_form.php.
+ * Smallest first, so the user can easily step up to a bigger room.
+ */
+function active_rooms(mysqli $conn): array
+{
+    return $conn->query(
+        'SELECT Room_ID, Room_Code, Room_Name, Room_Capacity
+           FROM Room
+          WHERE Room_Is_Active = 1
+          ORDER BY Room_Capacity, Room_Code'
+    )->fetch_all(MYSQLI_ASSOC);
 }
 
 

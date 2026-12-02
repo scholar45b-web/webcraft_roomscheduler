@@ -15,81 +15,74 @@ $result = $conn->query(
 if ($result) {
     $roomsCount = (int)$result->fetch_assoc()['total'];
 }
+
+// Shared <head>, CSS link and nav bar
+$page_title = 'Find Available Rooms';
+require __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Available Rooms</title>
-</head>
-<body>
+<h1>Find Available Rooms</h1>
 
-    <h1>Find Available Rooms</h1>
+<p class="muted">Active rooms in the system: <?= $roomsCount ?></p>
 
-    <p>Active rooms in the system: <?= $roomsCount ?></p>
+<form id="freeRoomsForm" class="card filters">
 
-    <form id="freeRoomsForm">
-
-        <div>
-            <label for="booking_date">Booking Date</label>
-            <input
-                type="date"
-                id="booking_date"
-                name="date"
-                min="<?= date('Y-m-d') ?>"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="start_time">Start Time (Optional)</label>
-            <input
-                type="time"
-                id="start_time"
-                name="start_time"
-                min="08:00"
-                max="17:00"
-            >
-        </div>
-
-        <div>
-            <label for="end_time">End Time (Optional)</label>
-            <input
-                type="time"
-                id="end_time"
-                name="end_time"
-                min="08:00"
-                max="17:00"
-            >
-        </div>
-
-        <div>
-            <label for="attendee_count">
-                Number of Attendees (Optional)
-            </label>
-
-            <input
-                type="number"
-                id="attendee_count"
-                name="attendee_count"
-                min="1"
-                placeholder="Enter number of attendees"
-            >
-        </div>
-
-        <button type="submit">Search Rooms</button>
-
-    </form>
-
-    <div id="searchMessage" aria-live="polite"></div>
-
-    <div id="roomResults" aria-live="polite">
-        <p>Select a date and search for available rooms.</p>
+    <div class="form-row">
+        <label for="booking_date">Booking Date</label>
+        <input
+            type="date"
+            id="booking_date"
+            name="date"
+            min="<?= date('Y-m-d') ?>"
+            required
+        >
     </div>
 
-    <script src="../assets/js/free_rooms.js" defer></script>
+    <div class="form-row">
+        <label for="start_time">Start Time (Optional)</label>
+        <input
+            type="time"
+            id="start_time"
+            name="start_time"
+            min="08:00"
+            max="17:00"
+        >
+    </div>
 
-</body>
-</html>
+    <div class="form-row">
+        <label for="end_time">End Time (Optional)</label>
+        <input
+            type="time"
+            id="end_time"
+            name="end_time"
+            min="08:00"
+            max="17:00"
+        >
+    </div>
+
+    <div class="form-row">
+        <label for="attendee_count">Attendees (Optional)</label>
+        <input
+            type="number"
+            id="attendee_count"
+            name="attendee_count"
+            min="1"
+            placeholder="e.g. 20"
+        >
+    </div>
+
+    <div class="form-row actions">
+        <button class="btn" type="submit">Search Rooms</button>
+    </div>
+
+</form>
+
+<p id="searchMessage" class="muted" aria-live="polite"></p>
+
+<div id="roomResults" class="grid" aria-live="polite">
+    <p>Select a date and search for available rooms.</p>
+</div>
+
+<script src="<?= e(url('assets/js/free_rooms.js')) ?>" defer></script>
+
+<?php require __DIR__ . '/../includes/footer.php';
