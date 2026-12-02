@@ -3,8 +3,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
 
-$currentUser = require_role('Staff');
-$userId = (int) $currentUser['id'];
+require_role('Staff');
 
 // 3. Get selected room ID
 $roomId = filter_input(INPUT_GET, 'room_id', FILTER_VALIDATE_INT);

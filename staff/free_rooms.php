@@ -3,8 +3,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
 
-$currentUser = require_role('Staff');
-$userId = (int) $currentUser['id'];
+require_role('Staff');
 
 $roomsCount = 0;
 $result = $conn->query(

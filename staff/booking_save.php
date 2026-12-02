@@ -3,8 +3,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
 
-$currentUser = require_role('Staff');
-$userId = (int) $currentUser['id'];
+$me = require_role('Staff');
 
 // --------------------------------------------------
 // 3. Only accept POST requests
@@ -177,7 +176,7 @@ if (empty($errors)) {
         $stmt->bind_param(
             'iissssis',
             $roomId,
-            $userId,
+            $me['id'],
             $title,
             $date,
             $startTime,
