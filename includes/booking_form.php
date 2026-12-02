@@ -85,6 +85,9 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
 
     <form method="POST" action="<?= $escape($actionUrl) ?>">
 
+        <?php // Secret per-session token; booking_save.php refuses the form without it (CSRF) ?>
+        <?= csrf_field() ?>
+
         <input type="hidden" name="mode"
                value="<?= $escape($mode) ?>">
 

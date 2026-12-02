@@ -6,13 +6,12 @@ require_once __DIR__ . '/../includes/booking_rules.php';
 $me = require_role('Staff');
 
 // --------------------------------------------------
-// 3. Only accept POST requests
+// 3. Only accept POST requests that carry this session's CSRF token
+//    (check_csrf() in helpers.php does both checks), so another website
+//    can't submit bookings in a logged-in user's name.
 // --------------------------------------------------
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    exit('Method not allowed.');
-}
+check_csrf();
 
 // --------------------------------------------------
 // 4. Get submitted values
