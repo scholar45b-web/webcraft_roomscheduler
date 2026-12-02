@@ -62,6 +62,22 @@ docs/                flow diagram, AI log
   out at the bottom of their list; staff don't see them at all.
 - A room with upcoming Approved bookings can't be deactivated.
 
+**Booking requests (admin inbox)**
+- The inbox opens on Pending requests; tabs show Approved, Rejected,
+  Cancelled or All. It can be filtered by room and date and sorted by
+  date, room or queue order (`Booking_Queued_At`).
+- Approve is **blocked** if an Approved booking already overlaps it, if the
+  start time has passed, or if the room was deactivated. Those requests can
+  only be rejected.
+- Remarks are optional on approve and **required on reject**, so the staff
+  member sees why in My bookings.
+- The status change and the `Booking_Approval` row are saved in one
+  transaction. The booking and room rows are locked (`FOR UPDATE`), so two
+  admins can't approve overlapping requests at the same moment.
+- After an approval, other Pending requests for an overlapping time stay
+  Pending (the waitlist) and now show as clashing; they get the room only if
+  the approved booking is cancelled. Rejected is final.
+
 **Login**
 - Admins land on Requests, staff land on Find a room.
 - Every login failure (unknown email, wrong password, inactive account) shows

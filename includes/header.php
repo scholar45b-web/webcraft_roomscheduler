@@ -24,7 +24,11 @@ $page_title = $page_title ?? 'Room Booking';
     <?php if ($user): ?>
       <nav class="nav-links" aria-label="Main">
         <?php if ($user['role'] === 'Admin'): ?>
-          <a href="<?= e(url('admin/requests.php')) ?>">Requests</a>
+          <?php
+            // Booking requests still waiting for a decision, for the menu badge.
+            $pendingBookings = (int)$conn->query("SELECT COUNT(*) FROM Booking WHERE Booking_Status = 'Pending'")->fetch_row()[0];
+          ?>
+          <a href="<?= e(url('admin/requests.php')) ?>">Requests<?= $pendingBookings ? ' (' . $pendingBookings . ')' : '' ?></a>
           <a href="<?= e(url('admin/rooms.php')) ?>">Rooms</a>
           <a href="<?= e(url('admin/accounts.php')) ?>">Accounts</a>
           <?php
