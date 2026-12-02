@@ -40,24 +40,19 @@ require __DIR__ . '/../includes/header.php';
 
     <div class="form-row">
         <label for="start_time">Start Time (Optional)</label>
-        <input
-            type="time"
-            id="start_time"
-            name="start_time"
-            min="08:00"
-            max="17:00"
-        >
+        <!-- 24-hour times inside working hours only (time_options() in booking_rules.php) -->
+        <select id="start_time" name="start_time">
+            <option value="">Any time</option>
+            <?= time_options('', BOOKING_DAY_START, '16:30') ?>
+        </select>
     </div>
 
     <div class="form-row">
         <label for="end_time">End Time (Optional)</label>
-        <input
-            type="time"
-            id="end_time"
-            name="end_time"
-            min="08:00"
-            max="17:00"
-        >
+        <select id="end_time" name="end_time">
+            <option value="">Any time</option>
+            <?= time_options('', '08:30', BOOKING_DAY_END) ?>
+        </select>
     </div>
 
     <div class="form-row">

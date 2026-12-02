@@ -16,7 +16,7 @@ $type     = (string)($_GET['type'] ?? '');
 $minCap   = filter_var($_GET['min_capacity'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $location = trim((string)($_GET['location'] ?? ''));
 
-$sql    = 'SELECT Room_Code, Room_Name, Room_Type, Room_Capacity, Room_Location FROM Room WHERE Room_Is_Active = 1';
+$sql    = 'SELECT Room_ID, Room_Code, Room_Name, Room_Type, Room_Capacity, Room_Location FROM Room WHERE Room_Is_Active = 1';
 $types  = '';
 $params = [];
 
@@ -86,7 +86,7 @@ require __DIR__ . '/../includes/header.php';
       <h3><?= e($r['Room_Name']) ?> <span class="muted">(<?= e($r['Room_Code']) ?>)</span></h3>
       <p><?= e($r['Room_Type']) ?></p>
       <p>Up to <?= e($r['Room_Capacity']) ?> people · <?= e($r['Room_Location']) ?></p>
-      <p><a href="<?= e(url('staff/free_rooms.php')) ?>">Check availability</a></p>
+      <p><a href="<?= e(url('staff/room_availability.php?id=' . $r['Room_ID'])) ?>">Check availability</a></p>
     </article>
   <?php endforeach; ?>
 </div>

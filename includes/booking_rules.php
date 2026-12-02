@@ -56,6 +56,51 @@ function validate_booking($date, $startTime, $endTime, $attendeeCount = null)
 }
 
 
+// Working hours and the step between times in the time dropdowns.
+const BOOKING_DAY_START = '08:00';
+const BOOKING_DAY_END   = '17:00';
+const SLOT_MINUTES      = 30;
+
+
+/**
+ * <option> tags for a 24-hour time dropdown, one every SLOT_MINUTES.
+ *
+ *   time_options('09:30', '08:00', '16:30')  ->  08:00, 08:30 ... 16:30
+ *                                                with 09:30 selected
+ *
+ * A dropdown is used instead of <input type="time"> because the browser
+ * shows that one as 12-hour AM/PM on many computers (easy to pick 12:00 AM
+ * by mistake) and lets people type times outside working hours.
+ * A saved time that isn't on the grid (e.g. 09:15) is still added, so
+ * editing an old booking doesn't lose it.
+ */
+function time_options(string $selected, string $from, string $to): string
+{
+    $toMinutes = static function (string $hhmm): int {
+        return (int)substr($hhmm, 0, 2) * 60 + (int)substr($hhmm, 3, 2);
+    };
+
+    $times = [];
+    for ($m = $toMinutes($from); $m <= $toMinutes($to); $m += SLOT_MINUTES) {
+        $times[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+    }
+
+    $selected = substr($selected, 0, 5);   // '09:30:00' from the database -> '09:30'
+    if (preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $selected)
+        && $selected >= $from && $selected <= $to
+        && !in_array($selected, $times, true)) {
+        $times[] = $selected;
+        sort($times);
+    }
+
+    $html = '';
+    foreach ($times as $t) {
+        $html .= '<option value="' . $t . '"' . ($t === $selected ? ' selected' : '') . '>' . $t . "</option>\n";
+    }
+    return $html;
+}
+
+
 /**
  * All bookable rooms, for the room dropdown in booking_form.php.
  * Smallest first, so the user can easily step up to a bigger room.

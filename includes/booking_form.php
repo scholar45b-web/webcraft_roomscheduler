@@ -147,29 +147,24 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
         </div>
 
         <div class="form-row">
-            <label for="start_time">Start Time</label>
+            <label for="start_time">Start Time <span class="hint">(24-hour, 08:00–17:00)</span></label>
 
-            <input
-                type="time"
-                id="start_time"
-                name="start_time"
-                min="08:00"
-                max="17:00"
-                value="<?= $escape($formData['start_time']) ?>"
-                required>
+            <!-- Dropdown of 24-hour times inside working hours (see
+                 time_options() in booking_rules.php). A booking can start
+                 at 16:30 at the latest and end at 17:00 at the latest. -->
+            <select id="start_time" name="start_time" required>
+                <option value="">-- Start --</option>
+                <?= time_options((string)$formData['start_time'], BOOKING_DAY_START, '16:30') ?>
+            </select>
         </div>
 
         <div class="form-row">
-            <label for="end_time">End Time</label>
+            <label for="end_time">End Time <span class="hint">(24-hour, 08:00–17:00)</span></label>
 
-            <input
-                type="time"
-                id="end_time"
-                name="end_time"
-                min="08:00"
-                max="17:00"
-                value="<?= $escape($formData['end_time']) ?>"
-                required>
+            <select id="end_time" name="end_time" required>
+                <option value="">-- End --</option>
+                <?= time_options((string)$formData['end_time'], '08:30', BOOKING_DAY_END) ?>
+            </select>
         </div>
 
         <div class="form-row">
