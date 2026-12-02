@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (frame) {
         const maps = JSON.parse(frame.dataset.maps || '{}');              // {"Floor 1": ".../fcshd-floor1-viewer.html?embed=1", ...}
         const roomNames = JSON.parse(frame.dataset.rooms || '{}');        // {TR6: "Tutorial Room 6", ...}
-        const roomFloors = JSON.parse(frame.dataset.roomFloors || '{}');  // {TR6: "Floor 1", ...}
+        const roomFloors = JSON.parse(frame.dataset.roomFloors || '{}');  // {TR6: "Floor 1", ...} = which MAP shows the room
 
         // The floor shown on the map right now
         const currentFloor = function () {
@@ -59,10 +59,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             nameInput.value = dbName;
-            const floor = roomFloors[room.code] || currentFloor();
-            if ([...floorSelect.options].some(o => o.value === floor)) {
-                floorSelect.value = floor;
-            }
+            // "All floors": the room name already narrows the search, and a few
+            // rooms' floor in the database differs from the map they are on.
+            floorSelect.value = '';
             getMap().filter(dbName);
             mapPick.textContent = 'Selected: ' + room.label + ' (' + dbName + ', ' + room.code + ').'
                 + ' Choose a date and press Search Rooms to book it.';

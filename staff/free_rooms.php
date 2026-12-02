@@ -30,22 +30,30 @@ $floors = array_column(
 $activeRooms = active_rooms($conn);
 $roomNames   = array_column($activeRooms, 'Room_Name', 'Room_Code');
 
-// Which floor each active room is on (Room_Code => Room_Location), so the
-// map can switch to the right floor when a room name is typed.
-$roomFloors = array_column(
-    $conn->query('SELECT Room_Code, Room_Location FROM Room WHERE Room_Is_Active = 1')
-         ->fetch_all(MYSQLI_ASSOC),
-    'Room_Location',
-    'Room_Code'
-);
-
-// Floors that have a 3D model: floor name (same as Room_Location) => viewer page.
-// To add another floor later, add its line here.
-$floorMaps = [
-    'Floor 1' => url('assets/fcshd-floor1-viewer.html?embed=1'),
-    'Floor 2' => url('assets/fcshd-floor2-viewer.html?embed=1'),
+// Floors that have a 3D model: floor name (same as Room_Location) => viewer file
+// in assets/, listed bottom to top. To add another floor later, add its line here.
+$floorFiles = [
+    'Floor LG' => 'fcshd-floorLG-viewer.html',
+    'Floor G'  => 'fcshd-floorG-viewer.html',
+    'Floor 1'  => 'fcshd-floor1-viewer.html',
+    'Floor 2'  => 'fcshd-floor2-viewer.html',
 ];
-$firstMap = array_key_first($floorMaps);
+$firstMap = 'Floor G';   // the map shown when the page opens (ground floor)
+
+// $floorMaps:  floor => link to its viewer page (embedded mode)
+// $roomFloors: Room_Code => the floor whose MAP shows that room. Read from the
+// data-room="..." labels in each viewer file, because a few Room_Location
+// values in the database don't match the floor plans yet.
+$floorMaps  = [];
+$roomFloors = [];
+foreach ($floorFiles as $floorName => $file) {
+    $floorMaps[$floorName] = url('assets/' . $file . '?embed=1');
+    $html = (string)@file_get_contents(__DIR__ . '/../assets/' . $file);
+    preg_match_all('/data-room="([^"]+)"/', $html, $found);
+    foreach ($found[1] as $code) {
+        $roomFloors[$code] = $floorName;
+    }
+}
 
 // Shared <head>, CSS link and nav bar
 $page_title = 'Find Available Rooms';
