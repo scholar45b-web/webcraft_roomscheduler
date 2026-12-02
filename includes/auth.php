@@ -14,7 +14,15 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
 
+// Log people out after this many minutes with no page visits, so a
+// computer left logged in (e.g. in a lab) can't be used by someone else.
+const SESSION_IDLE_MINUTES = 30;
+
 if (session_status() === PHP_SESSION_NONE) {
+    // Keep session files on the server a little longer than the limit, so
+    // PHP's own cleanup never removes a session before our check below does.
+    ini_set('session.gc_maxlifetime', (string)(SESSION_IDLE_MINUTES * 60 + 300));
+
     // HTTPS check: InfinityFree sits behind a proxy, so also trust its header.
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
@@ -27,6 +35,21 @@ if (session_status() === PHP_SESSION_NONE) {
         'secure'   => $https,     // only sent over HTTPS when the site uses HTTPS
     ]);
     session_start();
+}
+
+// Inactivity timeout. auth/login.php sets 'last_activity' when you log in;
+// every page you open after that moves it forward. If the gap is too long,
+// everything in the session is thrown away (including the CSRF token) and
+// require_role() sends you to the login page with a "timed out" message.
+if (isset($_SESSION['user'])) {
+    $idle = time() - (int)($_SESSION['last_activity'] ?? 0);
+    if ($idle > SESSION_IDLE_MINUTES * 60) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        $_SESSION['timed_out'] = true;      // read once by require_role()
+    } else {
+        $_SESSION['last_activity'] = time();
+    }
 }
 
 // Don't let the browser keep copies of pages: after logging out (or
@@ -84,12 +107,16 @@ function require_role($roles): array
     }
 
     if ($user === null) {                       // not logged in
+        $timedOut = !empty($_SESSION['timed_out']);
+        unset($_SESSION['timed_out']);
         if (is_api_request()) {
             http_response_code(401);
             header('Content-Type: application/json');
-            exit(json_encode(['ok' => false, 'error' => 'Not logged in']));
+            exit(json_encode(['ok' => false, 'error' => $timedOut
+                ? 'Your session timed out. Please refresh the page and log in again.'
+                : 'Not logged in']));
         }
-        redirect('index.php?msg=login');
+        redirect('index.php?msg=' . ($timedOut ? 'timeout' : 'login'));
     }
 
     if (!in_array($user['role'], $roles, true)) {   // logged in, wrong role

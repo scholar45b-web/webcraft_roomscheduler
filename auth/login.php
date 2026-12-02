@@ -53,6 +53,7 @@ $_SESSION['user'] = [
     'name' => $row['User_Full_Name'],
     'role' => $row['Role_Name'],
 ];
-unset($_SESSION['old']);
+unset($_SESSION['old'], $_SESSION['timed_out']);
+$_SESSION['last_activity'] = time();   // starts the inactivity clock (see auth.php)
 
 redirect(home_for($row['Role_Name']));

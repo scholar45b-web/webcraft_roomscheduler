@@ -47,7 +47,8 @@ $page_title = $page_title ?? 'Room Booking';
           <a href="<?= e(url('staff/rooms.php')) ?>">Rooms</a>
           <a href="<?= e(url('staff/my_bookings.php')) ?>">My bookings</a>
         <?php endif; ?>
-        <span class="nav-user"><?= e($user['name']) ?> (<?= e($user['role']) ?>)</span>
+        <?php // Clicking your own name opens the change-password page ?>
+        <a class="nav-user" href="<?= e(url('change_password.php')) ?>" title="Change your password"><?= e($user['name']) ?> (<?= e($user['role']) ?>)</a>
         <a href="<?= e(url('auth/logout.php')) ?>">Log out</a>
       </nav>
     <?php endif; ?>

@@ -17,6 +17,8 @@ if ($user) {
 $msg = $_GET['msg'] ?? '';
 if ($msg === 'login') {
     flash('error', 'Please log in to continue.');
+} elseif ($msg === 'timeout') {
+    flash('error', 'You were logged out after ' . SESSION_IDLE_MINUTES . ' minutes without activity. Please log in again.');
 } elseif ($msg === 'loggedout') {
     flash('success', 'You have logged out.');
 }
