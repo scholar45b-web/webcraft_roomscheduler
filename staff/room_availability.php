@@ -104,7 +104,7 @@ unset($block);   // break the & reference left by the loop
 // Room_Facility is the junction table between Room and Facility
 // (many-to-many): one row per facility the room has, with how many.
 $stmt = $conn->prepare(
-    'SELECT f.Facility_Name, f.Facility_Description,
+    'SELECT f.Facility_ID, f.Facility_Name, f.Facility_Description,
             rf.Room_Facility_Quantity, rf.Room_Facility_Notes
        FROM Room_Facility rf
        JOIN Facility f ON f.Facility_ID = rf.Facility_ID
@@ -115,6 +115,32 @@ $stmt->bind_param('i', $id);
 $stmt->execute();
 $facilities = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
+
+// ---------- Problems already reported and not fixed yet ----------
+// $issues = [Facility_ID => 'Not working' | 'Needs maintenance'], key 0 = the room
+// in general. "Not working" wins if both were reported. try/catch: if
+// 07_facility_feedback.sql isn't imported yet, the page still works.
+$issues = [];
+try {
+    $stmt = $conn->prepare(
+        "SELECT Feedback_Facility_ID, Feedback_Condition
+           FROM Facility_Feedback
+          WHERE Feedback_Room_ID = ?
+            AND Feedback_Status IN ('Open', 'In progress')
+            AND Feedback_Condition <> 'Working well'"
+    );
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    foreach ($stmt->get_result() as $row) {
+        $key = (int)$row['Feedback_Facility_ID'];   // NULL becomes 0
+        if (($issues[$key] ?? '') !== 'Not working') {
+            $issues[$key] = $row['Feedback_Condition'];
+        }
+    }
+    $stmt->close();
+} catch (mysqli_sql_exception $e) {
+    $issues = [];
+}
 
 $prevDay = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
@@ -148,6 +174,9 @@ require __DIR__ . '/../includes/header.php';
       <?php if ($f['Room_Facility_Notes']): ?>
         <span class="stat-note"><?= e($f['Room_Facility_Notes']) ?></span>
       <?php endif; ?>
+      <?php if (isset($issues[(int)$f['Facility_ID']])): ?>
+        <span class="stat-issue">Reported: <?= e(strtolower($issues[(int)$f['Facility_ID']])) ?></span>
+      <?php endif; ?>
     </div>
   <?php endforeach; ?>
   <?php if (!$facilities): ?>
@@ -155,7 +184,14 @@ require __DIR__ . '/../includes/header.php';
       <span class="stat-label">No facilities listed for this room</span>
     </div>
   <?php endif; ?>
+  <?php if (isset($issues[0])): ?>
+    <div class="stat stat-facility">
+      <span class="stat-label">The room in general</span>
+      <span class="stat-issue">Reported: <?= e(strtolower($issues[0])) ?></span>
+    </div>
+  <?php endif; ?>
 </section>
+<p><a href="<?= e(url('staff/feedback.php?room=' . $id)) ?>">Something not working in this room? Report it</a></p>
 
 <?php if ($error): ?>
   <div class="alert alert-error" role="alert"><?= e($error) ?></div>

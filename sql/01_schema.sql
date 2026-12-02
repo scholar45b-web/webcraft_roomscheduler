@@ -17,6 +17,7 @@
 --    Checks are switched off only while dropping.
 -- ---------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS Facility_Feedback;        -- created by 07_facility_feedback.sql
 DROP TABLE IF EXISTS Password_Reset_Request;   -- created by 06_password_reset.sql
 DROP TABLE IF EXISTS Room_Facility;
 DROP TABLE IF EXISTS Facility;

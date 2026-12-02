@@ -42,9 +42,20 @@ $page_title = $page_title ?? 'Room Booking';
             }
           ?>
           <a href="<?= e(url('admin/reset_requests.php')) ?>">Reset requests<?= $pendingResets ? ' (' . $pendingResets . ')' : '' ?></a>
+          <?php
+            // Facility reports still to fix (Open or In progress). Same
+            // try/catch idea: 0 if 07_facility_feedback.sql isn't imported.
+            try {
+                $openFeedback = (int)$conn->query("SELECT COUNT(*) FROM Facility_Feedback WHERE Feedback_Status IN ('Open', 'In progress')")->fetch_row()[0];
+            } catch (mysqli_sql_exception $e) {
+                $openFeedback = 0;
+            }
+          ?>
+          <a href="<?= e(url('admin/feedback.php')) ?>">Feedback<?= $openFeedback ? ' (' . $openFeedback . ')' : '' ?></a>
         <?php else: ?>
           <a href="<?= e(url('staff/free_rooms.php')) ?>">Find a room</a>
           <a href="<?= e(url('staff/my_bookings.php')) ?>">My bookings</a>
+          <a href="<?= e(url('staff/feedback.php')) ?>">Feedback</a>
         <?php endif; ?>
         <?php // Clicking your own name opens the change-password page ?>
         <a class="nav-user" href="<?= e(url('change_password.php')) ?>" title="Change your password"><?= e($user['name']) ?> (<?= e($user['role']) ?>)</a>

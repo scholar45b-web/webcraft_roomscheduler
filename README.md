@@ -20,8 +20,9 @@ KMK3393 Web Programming · Group WebCraft
 
 1. Start **MySQL** in the XAMPP Control Panel.
 2. In phpMyAdmin, create a database called `fcshd_booking`, then import the
-   files in `sql/` in order: `01_schema.sql` → `02` → `03` → `04` → `06`
-   (`05_seed_facilities.sql` is optional; facilities are out of MVP scope).
+   files in `sql/` in order: `01_schema.sql` → `02` → `03` → `04` → `05` →
+   `06` → `07`. (`05_seed_facilities.sql` fills the room facilities that the
+   room page and the feedback form use; `07` needs it.)
 3. Copy `includes/config.example.php` to `includes/config.php`. The XAMPP
    defaults in it work as they are.
 4. From the project folder, run
@@ -77,6 +78,19 @@ docs/                flow diagram, AI log
 - After an approval, other Pending requests for an overlapping time stay
   Pending (the waitlist) and now show as clashing; they get the room only if
   the approved booking is cancelled. Rejected is final.
+
+**Facility feedback** (needs `sql/05` and `sql/07_facility_feedback.sql`)
+- Staff open **Feedback** in the menu (or "Report it" on a room's page), pick
+  a room, then one of *that room's* facilities or "the room in general", and
+  say whether it is Working well, Needs maintenance or Not working.
+- A comment is required for a problem, optional for "Working well".
+- The two-column foreign key (room, facility) → `Room_Facility` means the
+  database itself refuses a report about a facility the room doesn't have.
+- Problem reports start **Open**; admins move them to In progress /
+  Resolved and can add a reply the staff member sees. "Working well"
+  reports are saved as **Noted** (nothing to fix).
+- While a problem is Open or In progress, the room page marks that facility
+  "Reported: not working / needs maintenance", so staff know before booking.
 
 **Login**
 - Admins land on Requests, staff land on Find a room.
