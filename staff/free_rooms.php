@@ -30,8 +30,22 @@ $floors = array_column(
 $activeRooms = active_rooms($conn);
 $roomNames   = array_column($activeRooms, 'Room_Name', 'Room_Code');
 
-// The only floor that has a 3D model so far (assets/fcshd-floor1-viewer.html)
-$mapFloor = 'Floor 1';
+// Which floor each active room is on (Room_Code => Room_Location), so the
+// map can switch to the right floor when a room name is typed.
+$roomFloors = array_column(
+    $conn->query('SELECT Room_Code, Room_Location FROM Room WHERE Room_Is_Active = 1')
+         ->fetch_all(MYSQLI_ASSOC),
+    'Room_Location',
+    'Room_Code'
+);
+
+// Floors that have a 3D model: floor name (same as Room_Location) => viewer page.
+// To add another floor later, add its line here.
+$floorMaps = [
+    'Floor 1' => url('assets/fcshd-floor1-viewer.html?embed=1'),
+    'Floor 2' => url('assets/fcshd-floor2-viewer.html?embed=1'),
+];
+$firstMap = array_key_first($floorMaps);
 
 // Shared <head>, CSS link and nav bar
 $page_title = 'Find Available Rooms';
@@ -124,19 +138,30 @@ require __DIR__ . '/../includes/header.php';
     <p>Select a date and search for available rooms.</p>
 </div>
 
-<!-- 3D map of Floor 1. Click a room, or type in "Room Name" above, to find it.
+<!-- 3D floor maps. Click a room, or type in "Room Name" above, to find it.
      The map only fills in the search: booking appears after "Search Rooms". -->
 <section class="card floor-map" aria-labelledby="floorMapTitle">
-    <h2 id="floorMapTitle"><?= e($mapFloor) ?> map</h2>
+    <h2 id="floorMapTitle">Floor map</h2>
     <p class="muted">Click a room on the map, or type a room name above. Rooms with a blue edge can be booked.</p>
+
+    <!-- One button per floor that has a 3D model -->
+    <div class="floor-tabs" role="group" aria-label="Choose a floor map">
+        <?php foreach ($floorMaps as $floorName => $mapUrl): ?>
+            <button type="button" class="btn btn-small btn-secondary" data-map-floor="<?= e($floorName) ?>"
+                    aria-pressed="<?= $floorName === $firstMap ? 'true' : 'false' ?>"><?= e($floorName) ?></button>
+        <?php endforeach; ?>
+    </div>
+
     <p id="mapPick" aria-live="polite"></p>
     <p id="mapNotice" class="muted" hidden></p>
     <iframe
         id="floorMap"
-        src="<?= e(url('assets/fcshd-floor1-viewer.html?embed=1')) ?>"
-        title="3D map of <?= e($mapFloor) ?>"
-        data-floor="<?= e($mapFloor) ?>"
+        src="<?= e($floorMaps[$firstMap]) ?>"
+        title="3D map of <?= e($firstMap) ?>"
+        data-floor="<?= e($firstMap) ?>"
+        data-maps="<?= e(json_encode($floorMaps)) ?>"
         data-rooms="<?= e(json_encode($roomNames)) ?>"
+        data-room-floors="<?= e(json_encode($roomFloors)) ?>"
     ></iframe>
 </section>
 

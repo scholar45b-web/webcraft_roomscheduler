@@ -116,6 +116,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary);
 .floor-map { margin-top: var(--space-4); }
 .floor-map h2 { margin: 0 0 var(--space-1); font-size: 1.2rem; }
 #mapPick:empty { display: none; }
+.floor-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+.floor-tabs [aria-pressed="true"] { background: var(--c-primary); color: #fff; }   /* the floor shown now */
 #mapPick { font-weight: 600; }
 .floor-map iframe {
   display: block;

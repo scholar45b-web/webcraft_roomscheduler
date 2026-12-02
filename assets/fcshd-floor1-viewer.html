@@ -96,9 +96,10 @@
     .bar input { accent-color: var(--fcshd); }
 
     /* ---------- Room search + click (used by staff/free_rooms.php) ---------- */
-    /* Labels can be clicked. data-room = the Room_Code of a bookable room in the database */
+    /* Labels can be clicked. data-room = the Room_Code of that room in the database;
+       .bookable is added when the booking page says the room is active */
     .hotspot:not(.pin) { pointer-events: auto; cursor: pointer; }
-    .hotspot[data-room] { border-left: 3px solid var(--fcshd); }
+    .hotspot.bookable { border-left: 3px solid var(--fcshd); }
     .hotspot.hidden { display: none !important; }   /* filtered out by the room-name search */
     .hotspot.match { background: var(--yellow); color: var(--blue); font-weight: 600; opacity: 1; }
     .hotspot.selected { background: var(--red); color: #fff; font-weight: 600; opacity: 1;
@@ -312,7 +313,11 @@
     });
 
     window.floorMap = {
-      setRoomNames(map) { roomNames = map || {}; },
+      setRoomNames(map) {
+        roomNames = map || {};
+        // blue edge only on labels whose room is active (bookable) in the database
+        labels.forEach(btn => btn.classList.toggle('bookable', !!roomNames[btn.dataset.room]));
+      },
       filter: filterLabels,
       onPick: null
     };

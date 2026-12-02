@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Floor LG — FSKPM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // fcshd-floorLG.glb is meshopt-compressed; model-viewer needs a decoder for it.
+    // This must be set BEFORE the model-viewer script below loads.
+    self.ModelViewerElement = self.ModelViewerElement || {};
+    self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js';
+  </script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+  <style>
+    /* FCSHD + UNIMAS colours (UNIMAS Brand Manual 2022) */
+    :root { --fcshd: #00b5e2; --blue: #1f3262; --red: #cd1423; --yellow: #ffc629; }
+    /* Two backgrounds: navy blueprint (default) and light grey-green, both with grid lines */
+    body {
+      margin: 0; font-family: Poppins, Arial, sans-serif;
+      --bg: #14233C; --text: #ffffff; --muted: #b9c6dd;
+      --grid-major: rgba(255,255,255,.16); --grid-minor: rgba(255,255,255,.06);
+      background: var(--bg); color: var(--text);
+    }
+    body.light {
+      --bg: #D8DDD9; --text: #1f3262; --muted: #4a5a78;
+      --grid-major: rgba(31,50,98,.16); --grid-minor: rgba(31,50,98,.06);
+    }
+    model-viewer {
+      width: 100%; height: 80vh;
+      background-color: var(--bg);
+      /* blueprint lines: a major grid every 100px and a minor grid every 20px */
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      background-position: -1px -1px;
+      --poster-color: transparent;
+    }
+
+    /* "Floor 1" title: a sign plate whose colour changes through the FSKPM colours */
+    .title { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+             padding: 18px 16px 14px; border-bottom: 1px solid var(--grid-major); }
+    .title h1 { margin: 0; padding: 6px 18px 4px; border-radius: 6px;
+                font: 800 clamp(32px, 5vw, 52px)/1.1 Poppins, Arial, sans-serif;
+                animation: brand 14s infinite; }
+    .title p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Room labels (hotspots) */
+    .hotspot {
+      border: 0; padding: 3px 6px; border-radius: 3px;
+      background: rgba(255,255,255,.92); color: var(--blue);
+      font: 500 12px/1.2 Poppins, Arial, sans-serif; white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(31,50,98,.18);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    .hotspot.small, .hotspot.stair { font-size: 10.5px; font-weight: 400; opacity: .85; }
+    .hotspot[data-visible="false"] { opacity: .25; }
+    model-viewer.no-labels .hotspot:not(.pin) { display: none; }
+    @media (max-width: 600px) { .hotspot.small, .hotspot.stair { display: none; } }
+
+    /* "You are here" pin — a hotspot, so it can be moved with JavaScript */
+    .pin { background: none; box-shadow: none; padding: 0; transform: translateY(-100%);
+            display: flex; flex-direction: column; align-items: center; opacity: 1 !important; }
+    .pin span { background: var(--fcshd); color: #fff; font: 600 13px Poppins, Arial, sans-serif; padding: 3px 7px; border-radius: 3px; }
+    .pin i { width: 18px; height: 18px; margin-top: 4px; background: var(--fcshd); border-radius: 50% 50% 50% 0;
+              transform: rotate(-45deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+
+    /* Changing colour: the pin cycles FCSHD cyan -> UNIMAS blue -> red -> yellow */
+    @keyframes brand {
+      0%, 20%   { background-color: var(--fcshd);  color: #fff; }
+      25%, 45%  { background-color: var(--blue);   color: #fff; }
+      50%, 70%  { background-color: var(--red);    color: #fff; }
+      75%, 95%  { background-color: var(--yellow); color: var(--blue); }
+      /* blue step gets a light edge so it still stands out on the navy background */
+      100%      { background-color: var(--fcshd);  color: #fff; }
+    }
+    .pin span, .pin i { animation: brand 14s infinite; }
+    .title h1, .pin span { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+    body.light .title h1, body.light .pin span { box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .pin span, .pin i, .title h1 { animation: none; background-color: var(--fcshd); color: #fff; }
+    }
+    #loadError { display: none; margin: 16px; padding: 12px 16px; border-left: 4px solid var(--red); background: #fff4f4; color: #1f3262; }
+    .bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    select { font-size: 16px; padding: 6px; }
+    .bar input { accent-color: var(--fcshd); }
+  </style>
+</head>
+<body>
+  <header class="title">
+    <h1>Floor LG</h1>
+    <p>Fakulti Sains Kognitif dan Pembangunan Manusia (FSKPM), UNIMAS</p>
+  </header>
+
+  <model-viewer id="floor"
+    src="fcshd-floorLG.glb"
+    alt="3D model of FCSHD floor lg with room labels"
+    camera-controls
+    camera-orbit="-25deg 50deg 100m"
+    shadow-intensity="1"
+    loading="lazy">
+    <button class="hotspot " slot="hotspot-0" data-position="-31.87m 3.6m -13.67m" data-normal="0m 1m 0m">Dewan Ketibaan (FSKPM)</button>
+    <button class="hotspot small" slot="hotspot-1" data-position="-29m 3.6m -9.03m" data-normal="0m 1m 0m">Lif</button>
+    <button class="hotspot small" slot="hotspot-2" data-position="-23.06m 3.6m -12.89m" data-normal="0m 1m 0m">Bilik Kawalan Kebakaran</button>
+    <button class="hotspot small" slot="hotspot-3" data-position="-17.51m 3.6m -11.75m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot small" slot="hotspot-4" data-position="-20.98m 3.6m -0.22m" data-normal="0m 1m 0m">Tandas (P)</button>
+    <button class="hotspot small" slot="hotspot-5" data-position="-24m 3.6m 2.46m" data-normal="0m 1m 0m">Tandas (H)</button>
+    <button class="hotspot small" slot="hotspot-6" data-position="-27.37m 3.6m 5.72m" data-normal="0m 1m 0m">Tandas (L)</button>
+    <button class="hotspot " slot="hotspot-7" data-position="-24.79m 3.6m 15.82m" data-normal="0m 1m 0m">Makmal Komputer SK-LG/1</button>
+    <button class="hotspot small" slot="hotspot-8" data-position="-21.18m 3.6m 25.97m" data-normal="0m 1m 0m">Bilik Istirehat</button>
+    <button class="hotspot " slot="hotspot-9" data-position="-24.4m 3.6m 36.12m" data-normal="0m 1m 0m">Makmal Realiti Maya SK-LG/2</button>
+    <button class="hotspot " slot="hotspot-10" data-position="-9.94m 3.6m 39.68m" data-normal="0m 1m 0m">Makmal Interaksi Mesin Manusia SK-LG/3</button>
+    <button class="hotspot small" slot="hotspot-11" data-position="-0.88m 3.6m 26.22m" data-normal="0m 1m 0m">Bilik Istirehat</button>
+    <button class="hotspot " slot="hotspot-12" data-position="4.94m 3.6m 34.58m" data-normal="0m 1m 0m">Makmal Kepintaran Buatan SK-LG/4</button>
+    <button class="hotspot " slot="hotspot-13" data-position="32.63m 3.6m 7.65m" data-normal="0m 1m 0m">Bilik Kemasukan Air Dingin</button>
+    <button class="hotspot small" slot="hotspot-14" data-position="41.05m 3.6m 7.65m" data-normal="0m 1m 0m">Pusat Kutipan Sampah</button>
+    <button class="hotspot small" slot="hotspot-15" data-position="37.83m 3.6m 15.57m" data-normal="0m 1m 0m">Bilik Masuk Utiliti</button>
+    <button class="hotspot small" slot="hotspot-16" data-position="32.14m 3.6m 20.87m" data-normal="0m 1m 0m">Bilik SDF</button>
+    <button class="hotspot " slot="hotspot-17" data-position="38.57m 3.6m 20.77m" data-normal="0m 1m 0m">Alat Suis Voltan Tinggi</button>
+    <button class="hotspot small" slot="hotspot-18" data-position="21.74m 3.6m 27.06m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot small" slot="hotspot-19" data-position="30.16m 3.6m 27.06m" data-normal="0m 1m 0m">Bilik UPS</button>
+    <button class="hotspot " slot="hotspot-20" data-position="38.57m 3.6m 30.18m" data-normal="0m 1m 0m">Bilik Transformer</button>
+    <button class="hotspot small" slot="hotspot-21" data-position="21.99m 3.6m 32.9m" data-normal="0m 1m 0m">Bilik Kawalan</button>
+    <button class="hotspot " slot="hotspot-22" data-position="30.16m 3.6m 36.86m" data-normal="0m 1m 0m">Alat Suis Voltan Rendah</button>
+    <button class="hotspot " slot="hotspot-23" data-position="38.57m 3.6m 39.58m" data-normal="0m 1m 0m">Bilik Janakuasa</button>
+    <button class="hotspot small" slot="hotspot-24" data-position="-14.05m 3.6m 14.93m" data-normal="0m 1m 0m">Elek.</button>
+    <button class="hotspot small" slot="hotspot-25" data-position="-14.05m 3.6m 17.11m" data-normal="0m 1m 0m">Tel.</button>
+    <button class="hotspot small" slot="hotspot-26" data-position="26.35m 3.6m 14.34m" data-normal="0m 1m 0m">Elek.</button>
+    <button class="hotspot small" slot="hotspot-27" data-position="26.35m 3.6m 16.32m" data-normal="0m 1m 0m">Tel.</button>
+    <button class="hotspot small" slot="hotspot-28" data-position="-25.63m 4.1m -3.45m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-29" data-position="-10.19m 4.1m 25.48m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-30" data-position="-31.67m 4.1m -16.36m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-31" data-position="-5.73m 4.1m -10.91m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-32" data-position="3.67m 4.1m -10.91m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-33" data-position="45.01m 4.1m 7.65m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-34" data-position="45.01m 4.1m 21.37m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-35" data-position="45.01m 4.1m 32.41m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-36" data-position="45.01m 4.1m 38.35m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-37" data-position="24.51m 4.1m 37.6m" data-normal="0m 1m 0m">Tangga</button>
+    <div class="hotspot pin" slot="hotspot-pin" data-position="-26.52m 0.5m -4.18m" data-normal="0m 1m 0m">
+      <span>Anda berada di sini</span><i></i>
+    </div>
+  </model-viewer>
+
+  <p id="loadError">The 3D model couldn't load. Open this page through a web server
+    (for example XAMPP at <code>http://localhost/...</code>, or VS Code Live Server) with
+    <code>fcshd-floorLG.glb</code> in the same folder. Opening the file directly, or in a chat file preview, blocks it.</p>
+
+  <div class="bar">
+    <label><input type="checkbox" id="toggleLabels" checked> Show room labels</label>
+    <label>Background
+      <select id="bgPick">
+        <option value="">Blueprint navy (#14233C)</option>
+        <option value="light">Light (#D8DDD9)</option>
+      </select>
+    </label>
+    <label>Move pin to
+      <select id="pinTo">
+      <option value="">Papan tanda (asal)</option>
+      <option value="dewan-ketibaan">Dewan Ketibaan (FSKPM)</option>
+      <option value="lif-lg">Lif</option>
+      <option value="kawalan-kebakaran">Bilik Kawalan Kebakaran</option>
+      <option value="ahu-barat-lg">Bilik AHU</option>
+      <option value="tandas-p-lg">Tandas (P)</option>
+      <option value="tandas-h-lg">Tandas (H)</option>
+      <option value="tandas-l-lg">Tandas (L)</option>
+      <option value="makmal-komputer-sk-lg-1">Makmal Komputer SK-LG/1</option>
+      <option value="bilik-lg-w">Bilik (tanpa label, barat)</option>
+      <option value="istirehat-1-lg">Bilik Istirehat</option>
+      <option value="makmal-realiti-maya-sk-lg-2">Makmal Realiti Maya SK-LG/2</option>
+      <option value="bilik-lg-s">Bilik (tanpa label, bawah tangga)</option>
+      <option value="makmal-interaksi-sk-lg-3">Makmal Interaksi Mesin Manusia SK-LG/3</option>
+      <option value="istirehat-2-lg">Bilik Istirehat</option>
+      <option value="bilik-lg-s2">Bilik (tanpa label, selatan)</option>
+      <option value="makmal-kepintaran-sk-lg-4">Makmal Kepintaran Buatan SK-LG/4</option>
+      <option value="kemasukan-air-dingin">Bilik Kemasukan Air Dingin</option>
+      <option value="kutipan-sampah">Pusat Kutipan Sampah</option>
+      <option value="masuk-utiliti">Bilik Masuk Utiliti</option>
+      <option value="bilik-sdf">Bilik SDF</option>
+      <option value="suis-voltan-tinggi">Alat Suis Voltan Tinggi</option>
+      <option value="ahu-timur-lg">Bilik AHU</option>
+      <option value="bilik-ups">Bilik UPS</option>
+      <option value="bilik-transformer">Bilik Transformer</option>
+      <option value="bilik-kawalan-lg">Bilik Kawalan</option>
+      <option value="suis-voltan-rendah">Alat Suis Voltan Rendah</option>
+      <option value="bilik-janakuasa">Bilik Janakuasa</option>
+      <option value="elektrik-barat-lg">Elek.</option>
+      <option value="telefon-barat-lg">Tel.</option>
+      <option value="elektrik-timur-lg">Elek.</option>
+      <option value="telefon-timur-lg">Tel.</option>
+      <option value="tiang-bulat-lg">Ruang bertiang bulat (halaman)</option>
+      <option value="tangga-barat-laut-lg">Tangga (barat laut)</option>
+      <option value="tangga-selatan-lg">Tangga (selatan)</option>
+      <option value="tangga-dewan">Tangga lengkung (Dewan Ketibaan)</option>
+      <option value="tangga-halaman-1">Tangga (halaman 1)</option>
+      <option value="tangga-halaman-2">Tangga (halaman 2)</option>
+      <option value="tangga-keluar-timur-1">Tangga keluar (timur 1)</option>
+      <option value="tangga-keluar-timur-2">Tangga keluar (timur 2)</option>
+      <option value="tangga-keluar-timur-3">Tangga keluar (timur 3)</option>
+      <option value="tangga-keluar-timur-4">Tangga keluar (timur 4)</option>
+      <option value="tangga-keluar-selatan">Tangga keluar (selatan)</option>
+      </select>
+    </label>
+  </div>
+
+  <script>
+    // Room centre points in metres: id: [x, z]  (same as the table)
+    const ROOMS = {"dewan-ketibaan": [-31.87, -13.67], "lif-lg": [-29, -9.03], "kawalan-kebakaran": [-23.06, -12.89], "ahu-barat-lg": [-17.51, -11.75], "tandas-p-lg": [-20.98, -0.22], "tandas-h-lg": [-24, 2.46], "tandas-l-lg": [-27.37, 5.72], "makmal-komputer-sk-lg-1": [-24.79, 15.82], "bilik-lg-w": [-27.37, 25.97], "istirehat-1-lg": [-21.18, 25.97], "makmal-realiti-maya-sk-lg-2": [-24.4, 36.12], "bilik-lg-s": [-8.65, 31.42], "makmal-interaksi-sk-lg-3": [-9.94, 39.68], "istirehat-2-lg": [-0.88, 26.22], "bilik-lg-s2": [-0.88, 32.41], "makmal-kepintaran-sk-lg-4": [4.94, 34.58], "kemasukan-air-dingin": [32.63, 7.65], "kutipan-sampah": [41.05, 7.65], "masuk-utiliti": [37.83, 15.57], "bilik-sdf": [32.14, 20.87], "suis-voltan-tinggi": [38.57, 20.77], "ahu-timur-lg": [21.74, 27.06], "bilik-ups": [30.16, 27.06], "bilik-transformer": [38.57, 30.18], "bilik-kawalan-lg": [21.99, 32.9], "suis-voltan-rendah": [30.16, 36.86], "bilik-janakuasa": [38.57, 39.58], "elektrik-barat-lg": [-14.05, 14.93], "telefon-barat-lg": [-14.05, 17.11], "elektrik-timur-lg": [26.35, 14.34], "telefon-timur-lg": [26.35, 16.32], "tiang-bulat-lg": [21, -2], "tangga-barat-laut-lg": [-25.63, -3.45], "tangga-selatan-lg": [-10.19, 25.48], "tangga-dewan": [-31.67, -16.36], "tangga-halaman-1": [-5.73, -10.91], "tangga-halaman-2": [3.67, -10.91], "tangga-keluar-timur-1": [45.01, 7.65], "tangga-keluar-timur-2": [45.01, 21.37], "tangga-keluar-timur-3": [45.01, 32.41], "tangga-keluar-timur-4": [45.01, 38.35], "tangga-keluar-selatan": [24.51, 37.6]};
+    const START = [-26.52, -4.18]; // where the wall sign is
+
+    const mv = document.getElementById('floor');
+    const sel = document.getElementById('pinTo');
+
+    document.getElementById('bgPick').addEventListener('change', e => {
+      document.body.classList.toggle('light', e.target.value === 'light');
+    });
+
+    document.getElementById('toggleLabels').addEventListener('change', e => {
+      mv.classList.toggle('no-labels', !e.target.checked);
+    });
+
+    function movePin(id) {
+      const [x, z] = ROOMS[id] || START;
+      mv.updateHotspot({ name: 'hotspot-pin', position: `${x}m 0.5m ${z}m` });
+      mv.cameraTarget = `${x}m 0m ${z}m`;
+      mv.cameraOrbit = '-25deg 50deg 45m';
+      sel.value = ROOMS[id] ? id : '';
+    }
+    sel.addEventListener('change', () => {
+      movePin(sel.value);
+      history.replaceState(null, '', sel.value ? '#' + sel.value : location.pathname);
+    });
+    // Open the page as viewer.html#tutorial-1-3 to start with the pin in that room
+    // Show a clear message instead of a blank box if the model file can't be fetched
+    mv.addEventListener('error', () => { document.getElementById('loadError').style.display = 'block'; });
+    mv.addEventListener('load', () => { if (location.hash) movePin(location.hash.slice(1)); });
+  </script>
+</body>
+</html>
