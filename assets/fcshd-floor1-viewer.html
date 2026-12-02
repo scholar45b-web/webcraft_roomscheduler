@@ -10,6 +10,12 @@
     // This must be set BEFORE the model-viewer script below loads.
     self.ModelViewerElement = self.ModelViewerElement || {};
     self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js';
+
+    // Opened as fcshd-floor1-viewer.html?embed=1 (inside staff/free_rooms.php):
+    // hide this page's own title and controls, the booking page has its own.
+    if (new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embed');
+    }
   </script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
   <style>
@@ -88,6 +94,21 @@
     .bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
     select { font-size: 16px; padding: 6px; }
     .bar input { accent-color: var(--fcshd); }
+
+    /* ---------- Room search + click (used by staff/free_rooms.php) ---------- */
+    /* Labels can be clicked. data-room = the Room_Code of a bookable room in the database */
+    .hotspot:not(.pin) { pointer-events: auto; cursor: pointer; }
+    .hotspot[data-room] { border-left: 3px solid var(--fcshd); }
+    .hotspot.hidden { display: none !important; }   /* filtered out by the room-name search */
+    .hotspot.match { background: var(--yellow); color: var(--blue); font-weight: 600; opacity: 1; }
+    .hotspot.selected { background: var(--red); color: #fff; font-weight: 600; opacity: 1;
+                        box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.4); }
+    @media (max-width: 600px) { .hotspot.small.match, .hotspot.small.selected { display: block; } }
+
+    /* Embedded: only the 3D model, filling the frame */
+    html.embed body { overflow: hidden; }
+    html.embed .title, html.embed .bar { display: none; }
+    html.embed model-viewer { height: 100vh; }
   </style>
 </head>
 <body>
@@ -103,7 +124,7 @@
     camera-orbit="-25deg 50deg 100m"
     shadow-intensity="1"
     loading="lazy">
-    <button class="hotspot " slot="hotspot-0" data-position="-32.59m 3.6m -31.57m" data-normal="0m 1m 0m">Bilik Mesyuarat Utama</button>
+    <button class="hotspot " slot="hotspot-0" data-room="BMU" data-position="-32.59m 3.6m -31.57m" data-normal="0m 1m 0m">Bilik Mesyuarat Utama</button>
     <button class="hotspot " slot="hotspot-1" data-position="-15.39m 3.6m -24.45m" data-normal="0m 1m 0m">Bilik Mesyuarat Program 1</button>
     <button class="hotspot " slot="hotspot-2" data-position="-22.81m 3.6m -16.93m" data-normal="0m 1m 0m">Bilik Mesyuarat Program 2</button>
     <button class="hotspot small" slot="hotspot-3" data-position="-35.05m 3.6m -16.56m" data-normal="0m 1m 0m">Lif</button>
@@ -112,16 +133,16 @@
     <button class="hotspot small" slot="hotspot-6" data-position="-21.35m 3.6m 6m" data-normal="0m 1m 0m">Bilik AHU</button>
     <button class="hotspot " slot="hotspot-7" data-position="-24.9m 3.6m 18.68m" data-normal="0m 1m 0m">Makmal Komputer SK-1/1</button>
     <button class="hotspot small" slot="hotspot-8" data-position="-19.1m 3.6m 23.6m" data-normal="0m 1m 0m">Bilik Suis</button>
-    <button class="hotspot " slot="hotspot-9" data-position="3.25m 3.6m 27.25m" data-normal="0m 1m 0m">Bilik Siswazah 1/1</button>
-    <button class="hotspot " slot="hotspot-10" data-position="20.5m 3.6m 28.75m" data-normal="0m 1m 0m">Bilik Tutorial 1/5</button>
+    <button class="hotspot " slot="hotspot-9" data-room="BSW1" data-position="3.25m 3.6m 27.25m" data-normal="0m 1m 0m">Bilik Siswazah 1/1</button>
+    <button class="hotspot " slot="hotspot-10" data-room="TR10" data-position="20.5m 3.6m 28.75m" data-normal="0m 1m 0m">Bilik Tutorial 1/5</button>
     <button class="hotspot small" slot="hotspot-11" data-position="40.25m 3.6m -9.25m" data-normal="0m 1m 0m">Bilik AHU</button>
     <button class="hotspot small" slot="hotspot-12" data-position="31.4m 3.6m -8.4m" data-normal="0m 1m 0m">Tandas (L)</button>
     <button class="hotspot small" slot="hotspot-13" data-position="34.5m 3.6m -8.4m" data-normal="0m 1m 0m">Tandas (P)</button>
-    <button class="hotspot " slot="hotspot-14" data-position="34.75m 3.6m -1m" data-normal="0m 1m 0m">Bilik Tutorial 1/1</button>
-    <button class="hotspot " slot="hotspot-15" data-position="34.75m 3.6m 7m" data-normal="0m 1m 0m">Bilik Tutorial 1/2</button>
-    <button class="hotspot " slot="hotspot-16" data-position="34.75m 3.6m 15m" data-normal="0m 1m 0m">Bilik Tutorial 1/3</button>
-    <button class="hotspot " slot="hotspot-17" data-position="34.75m 3.6m 23m" data-normal="0m 1m 0m">Bilik Tutorial 1/4</button>
-    <button class="hotspot " slot="hotspot-18" data-position="33m 3.6m 35m" data-normal="0m 1m 0m">Bilik Siswazah 1/2</button>
+    <button class="hotspot " slot="hotspot-14" data-room="TR6" data-position="34.75m 3.6m -1m" data-normal="0m 1m 0m">Bilik Tutorial 1/1</button>
+    <button class="hotspot " slot="hotspot-15" data-room="TR7" data-position="34.75m 3.6m 7m" data-normal="0m 1m 0m">Bilik Tutorial 1/2</button>
+    <button class="hotspot " slot="hotspot-16" data-room="TR8" data-position="34.75m 3.6m 15m" data-normal="0m 1m 0m">Bilik Tutorial 1/3</button>
+    <button class="hotspot " slot="hotspot-17" data-room="TR9" data-position="34.75m 3.6m 23m" data-normal="0m 1m 0m">Bilik Tutorial 1/4</button>
+    <button class="hotspot " slot="hotspot-18" data-room="BSW2" data-position="33m 3.6m 35m" data-normal="0m 1m 0m">Bilik Siswazah 1/2</button>
     <button class="hotspot " slot="hotspot-19" data-position="29.25m 3.6m -27m" data-normal="0m 1m 0m">Bilik Seminar</button>
     <button class="hotspot small" slot="hotspot-20" data-position="41.5m 3.6m -21.35m" data-normal="0m 1m 0m">Saluran IT</button>
     <button class="hotspot small" slot="hotspot-21" data-position="41.5m 3.6m -18.95m" data-normal="0m 1m 0m">Saluran Elektrik</button>
@@ -218,6 +239,83 @@
     // Show a clear message instead of a blank box if the model file can't be fetched
     mv.addEventListener('error', () => { document.getElementById('loadError').style.display = 'block'; });
     mv.addEventListener('load', () => { if (location.hash) movePin(location.hash.slice(1)); });
+
+    // ---------- Room search + click (used by staff/free_rooms.php) ----------
+    // The booking page talks to this page through window.floorMap:
+    //   floorMap.setRoomNames({TR6: 'Tutorial Room 6', ...})  database names, so they can be searched too
+    //   floorMap.filter('tutorial')   show only matching labels (highlighted), hide the rest
+    //   floorMap.onPick = fn          called with {label, code} when a room is clicked
+    const labels = [...mv.querySelectorAll('.hotspot:not(.pin)')];
+    let roomNames = {};   // Room_Code -> Room_Name
+
+    // [x, z] of a label, read from its data-position ("x y z" in metres)
+    function labelXZ(btn) {
+      const [x, , z] = btn.dataset.position.split(' ').map(parseFloat);
+      return [x, z];
+    }
+
+    // Move the camera over a room (without moving the "you are here" pin)
+    function focusLabel(btn) {
+      const [x, z] = labelXZ(btn);
+      mv.cameraTarget = `${x}m 0m ${z}m`;
+      mv.cameraOrbit = '-25deg 50deg 45m';
+    }
+
+    // A label matches if the text is in its model name, room code or database name
+    function labelMatches(btn, text) {
+      const code = btn.dataset.room || '';
+      return [btn.textContent, code, roomNames[code] || ''].join(' ').toLowerCase().includes(text);
+    }
+
+    function filterLabels(text) {
+      text = (text || '').trim().toLowerCase();
+      const matches = [];
+      labels.forEach(btn => {
+        const hit = text !== '' && labelMatches(btn, text);
+        btn.classList.toggle('match', hit);
+        btn.classList.toggle('hidden', text !== '' && !hit);
+        if (!hit) btn.classList.remove('selected');
+        if (hit) matches.push(btn);
+      });
+      if (matches.length === 1) focusLabel(matches[0]);
+      return matches.length;
+    }
+
+    function pickLabel(btn) {
+      labels.forEach(b => b.classList.toggle('selected', b === btn));
+      focusLabel(btn);
+      if (typeof window.floorMap.onPick === 'function') {
+        window.floorMap.onPick({ label: btn.textContent.trim(), code: btn.dataset.room || '' });
+      }
+    }
+
+    // 1. Clicking a label
+    labels.forEach(btn => btn.addEventListener('click', () => pickLabel(btn)));
+
+    // 2. Clicking the floor itself: pick the nearest visible label within 6 m.
+    //    A drag (to turn the camera) is not a click, so it is ignored.
+    let downAt = null;
+    mv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+    mv.addEventListener('click', e => {
+      if (e.target.closest('.hotspot')) return;            // handled above
+      if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+      const hit = mv.positionAndNormalFromPoint(e.clientX, e.clientY);
+      if (!hit) return;                                     // clicked the background
+      let best = null, bestDist = 6;
+      labels.forEach(btn => {
+        if (btn.classList.contains('hidden')) return;
+        const [x, z] = labelXZ(btn);
+        const d = Math.hypot(x - hit.position.x, z - hit.position.z);
+        if (d < bestDist) { best = btn; bestDist = d; }
+      });
+      if (best) pickLabel(best);
+    });
+
+    window.floorMap = {
+      setRoomNames(map) { roomNames = map || {}; },
+      filter: filterLabels,
+      onPick: null
+    };
   </script>
 </body>
 </html>

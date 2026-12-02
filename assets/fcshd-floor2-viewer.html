@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Floor 2 — FSKPM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // fcshd-floor2.glb is meshopt-compressed; model-viewer needs a decoder for it.
+    // This must be set BEFORE the model-viewer script below loads.
+    self.ModelViewerElement = self.ModelViewerElement || {};
+    self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.25.0/meshopt_decoder.js';
+  </script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+  <style>
+    /* FCSHD + UNIMAS colours (UNIMAS Brand Manual 2022) */
+    :root { --fcshd: #00b5e2; --blue: #1f3262; --red: #cd1423; --yellow: #ffc629; }
+    /* Two backgrounds: navy blueprint (default) and light grey-green, both with grid lines */
+    body {
+      margin: 0; font-family: Poppins, Arial, sans-serif;
+      --bg: #14233C; --text: #ffffff; --muted: #b9c6dd;
+      --grid-major: rgba(255,255,255,.16); --grid-minor: rgba(255,255,255,.06);
+      background: var(--bg); color: var(--text);
+    }
+    body.light {
+      --bg: #D8DDD9; --text: #1f3262; --muted: #4a5a78;
+      --grid-major: rgba(31,50,98,.16); --grid-minor: rgba(31,50,98,.06);
+    }
+    model-viewer {
+      width: 100%; height: 80vh;
+      background-color: var(--bg);
+      /* blueprint lines: a major grid every 100px and a minor grid every 20px */
+      background-image:
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      background-position: -1px -1px;
+      --poster-color: transparent;
+    }
+
+    /* "Floor 1" title: a sign plate whose colour changes through the FSKPM colours */
+    .title { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+             padding: 18px 16px 14px; border-bottom: 1px solid var(--grid-major); }
+    .title h1 { margin: 0; padding: 6px 18px 4px; border-radius: 6px;
+                font: 800 clamp(32px, 5vw, 52px)/1.1 Poppins, Arial, sans-serif;
+                animation: brand 14s infinite; }
+    .title p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Room labels (hotspots) */
+    .hotspot {
+      border: 0; padding: 3px 6px; border-radius: 3px;
+      background: rgba(255,255,255,.92); color: var(--blue);
+      font: 500 12px/1.2 Poppins, Arial, sans-serif; white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(31,50,98,.18);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    .hotspot.small, .hotspot.stair { font-size: 10.5px; font-weight: 400; opacity: .85; }
+    .hotspot[data-visible="false"] { opacity: .25; }
+    model-viewer.no-labels .hotspot:not(.pin) { display: none; }
+    @media (max-width: 600px) { .hotspot.small, .hotspot.stair { display: none; } }
+
+    /* "You are here" pin — a hotspot, so it can be moved with JavaScript */
+    .pin { background: none; box-shadow: none; padding: 0; transform: translateY(-100%);
+            display: flex; flex-direction: column; align-items: center; opacity: 1 !important; }
+    .pin span { background: var(--fcshd); color: #fff; font: 600 13px Poppins, Arial, sans-serif; padding: 3px 7px; border-radius: 3px; }
+    .pin i { width: 18px; height: 18px; margin-top: 4px; background: var(--fcshd); border-radius: 50% 50% 50% 0;
+              transform: rotate(-45deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+
+    /* Changing colour: the pin cycles FCSHD cyan -> UNIMAS blue -> red -> yellow */
+    @keyframes brand {
+      0%, 20%   { background-color: var(--fcshd);  color: #fff; }
+      25%, 45%  { background-color: var(--blue);   color: #fff; }
+      50%, 70%  { background-color: var(--red);    color: #fff; }
+      75%, 95%  { background-color: var(--yellow); color: var(--blue); }
+      /* blue step gets a light edge so it still stands out on the navy background */
+      100%      { background-color: var(--fcshd);  color: #fff; }
+    }
+    .pin span, .pin i { animation: brand 14s infinite; }
+    .title h1, .pin span { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+    body.light .title h1, body.light .pin span { box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .pin span, .pin i, .title h1 { animation: none; background-color: var(--fcshd); color: #fff; }
+    }
+    #loadError { display: none; margin: 16px; padding: 12px 16px; border-left: 4px solid var(--red); background: #fff4f4; color: #1f3262; }
+    .bar { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    select { font-size: 16px; padding: 6px; }
+    .bar input { accent-color: var(--fcshd); }
+  </style>
+</head>
+<body>
+  <header class="title">
+    <h1>Floor 2</h1>
+    <p>Fakulti Sains Kognitif dan Pembangunan Manusia (FSKPM), UNIMAS</p>
+  </header>
+
+  <model-viewer id="floor"
+    src="fcshd-floor2.glb"
+    alt="3D model of FCSHD floor 2 with room labels"
+    camera-controls
+    camera-orbit="-25deg 50deg 100m"
+    shadow-intensity="1"
+    loading="lazy">
+    <button class="hotspot " slot="hotspot-0" data-position="-34.08m 3.6m -22.34m" data-normal="0m 1m 0m">Pejabat Am Fakulti</button>
+    <button class="hotspot " slot="hotspot-1" data-position="-26.15m 3.6m -32.36m" data-normal="0m 1m 0m">Pejabat Am Program</button>
+    <button class="hotspot " slot="hotspot-2" data-position="-11.99m 3.6m -23.46m" data-normal="0m 1m 0m">Bilik Percetakan</button>
+    <button class="hotspot small" slot="hotspot-3" data-position="-15.04m 3.6m -12.08m" data-normal="0m 1m 0m">Bilik Fail</button>
+    <button class="hotspot small" slot="hotspot-4" data-position="-27.59m 3.6m -9.58m" data-normal="0m 1m 0m">Lif</button>
+    <button class="hotspot small" slot="hotspot-5" data-position="-19.74m 3.6m -2.2m" data-normal="0m 1m 0m">Tandas (P)</button>
+    <button class="hotspot small" slot="hotspot-6" data-position="-23.06m 3.6m 0.11m" data-normal="0m 1m 0m">Tandas (H)</button>
+    <button class="hotspot small" slot="hotspot-7" data-position="-25.48m 3.6m 3.08m" data-normal="0m 1m 0m">Tandas (L)</button>
+    <button class="hotspot small" slot="hotspot-8" data-position="-19.94m 3.6m 9.13m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot small" slot="hotspot-9" data-position="40.34m 3.6m -10.2m" data-normal="0m 1m 0m">Bilik AHU</button>
+    <button class="hotspot small" slot="hotspot-10" data-position="26.39m 3.6m 13.04m" data-normal="0m 1m 0m">Elek.</button>
+    <button class="hotspot small" slot="hotspot-11" data-position="26.39m 3.6m 14.99m" data-normal="0m 1m 0m">Tel.</button>
+    <button class="hotspot " slot="hotspot-12" data-position="21m 3.6m -2m" data-normal="0m 1m 0m">Bilik bulat (tanpa label)</button>
+    <button class="hotspot small" slot="hotspot-13" data-position="-23.84m 4.1m -4.19m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-14" data-position="-8.88m 4.1m 23.08m" data-normal="0m 1m 0m">Tangga</button>
+    <button class="hotspot small" slot="hotspot-15" data-position="35.65m 4.1m -16.14m" data-normal="0m 1m 0m">Tangga</button>
+    <div class="hotspot pin" slot="hotspot-pin" data-position="-24.16m 0.5m -5.75m" data-normal="0m 1m 0m">
+      <span>Anda berada di sini</span><i></i>
+    </div>
+  </model-viewer>
+
+  <p id="loadError">The 3D model couldn't load. Open this page through a web server
+    (for example XAMPP at <code>http://localhost/...</code>, or VS Code Live Server) with
+    <code>fcshd-floor2.glb</code> in the same folder. Opening the file directly, or in a chat file preview, blocks it.</p>
+
+  <div class="bar">
+    <label><input type="checkbox" id="toggleLabels" checked> Show room labels</label>
+    <label>Background
+      <select id="bgPick">
+        <option value="">Blueprint navy (#14233C)</option>
+        <option value="light">Light (#D8DDD9)</option>
+      </select>
+    </label>
+    <label>Move pin to
+      <select id="pinTo">
+      <option value="">Papan tanda (asal)</option>
+      <option value="pejabat-am-fakulti">Pejabat Am Fakulti</option>
+      <option value="pejabat-am-program">Pejabat Am Program</option>
+      <option value="bilik-percetakan">Bilik Percetakan</option>
+      <option value="bilik-fail">Bilik Fail</option>
+      <option value="lif-2">Lif</option>
+      <option value="tandas-p-barat-2">Tandas (P)</option>
+      <option value="tandas-h-2">Tandas (H)</option>
+      <option value="tandas-l-barat-2">Tandas (L)</option>
+      <option value="ahu-barat-2">Bilik AHU</option>
+      <option value="staf-01">Bilik Staf Akademik 01</option>
+      <option value="staf-02">Bilik Staf Akademik 02</option>
+      <option value="staf-03">Bilik Staf Akademik 03</option>
+      <option value="staf-04">Bilik Staf Akademik 04</option>
+      <option value="staf-05">Bilik Staf Akademik 05</option>
+      <option value="staf-06">Bilik Staf Akademik 06</option>
+      <option value="staf-07">Bilik Staf Akademik 07</option>
+      <option value="staf-08">Bilik Staf Akademik 08</option>
+      <option value="staf-09">Bilik Staf Akademik 09</option>
+      <option value="staf-10">Bilik Staf Akademik 10</option>
+      <option value="staf-11">Bilik Staf Akademik 11</option>
+      <option value="staf-12">Bilik Staf Akademik 12</option>
+      <option value="staf-13">Bilik Staf Akademik 13</option>
+      <option value="staf-14">Bilik Staf Akademik 14</option>
+      <option value="staf-15">Bilik Staf Akademik 15</option>
+      <option value="staf-16">Bilik Staf Akademik 16</option>
+      <option value="staf-17">Bilik Staf Akademik 17</option>
+      <option value="staf-18">Bilik Staf Akademik 18</option>
+      <option value="staf-19">Bilik Staf Akademik 19</option>
+      <option value="staf-20">Bilik Staf Akademik 20</option>
+      <option value="staf-21">Bilik Staf Akademik 21</option>
+      <option value="staf-22">Bilik Staf Akademik 22</option>
+      <option value="staf-23">Bilik Staf Akademik 23</option>
+      <option value="staf-24">Bilik Staf Akademik 24</option>
+      <option value="staf-25">Bilik Staf Akademik 25</option>
+      <option value="staf-26">Bilik Staf Akademik 26</option>
+      <option value="staf-27">Bilik Staf Akademik 27</option>
+      <option value="staf-28">Bilik Staf Akademik 28</option>
+      <option value="staf-29">Bilik Staf Akademik 29</option>
+      <option value="staf-30">Bilik Staf Akademik 30</option>
+      <option value="staf-31">Bilik Staf Akademik 31</option>
+      <option value="staf-32">Bilik Staf Akademik 32</option>
+      <option value="staf-33">Bilik Staf Akademik 33</option>
+      <option value="ahu-timur-2">Bilik AHU</option>
+      <option value="elektrik-2">Elek.</option>
+      <option value="telefon-2">Tel.</option>
+      <option value="bilik-bulat-2">Bilik bulat (tanpa label)</option>
+      <option value="tangga-barat-laut-2">Tangga (sayap barat laut)</option>
+      <option value="tangga-selatan-2">Tangga (selatan)</option>
+      <option value="tangga-timur-laut-2">Tangga (timur laut)</option>
+      </select>
+    </label>
+  </div>
+
+  <script>
+    // Room centre points in metres: id: [x, z]  (same as the table)
+    const ROOMS = {"pejabat-am-fakulti": [-34.08, -22.34], "pejabat-am-program": [-26.15, -32.36], "bilik-percetakan": [-11.99, -23.46], "bilik-fail": [-15.04, -12.08], "lif-2": [-27.59, -9.58], "tandas-p-barat-2": [-19.74, -2.2], "tandas-h-2": [-23.06, 0.11], "tandas-l-barat-2": [-25.48, 3.08], "ahu-barat-2": [-19.94, 9.13], "staf-01": [-25.68, 7.96], "staf-02": [-25.68, 12.84], "staf-03": [-25.68, 17.73], "staf-04": [-25.68, 22.73], "staf-05": [-18.96, 15.97], "staf-06": [-18.96, 22.14], "staf-07": [-22.36, 31.52], "staf-08": [-18.45, 31.52], "staf-09": [-14.74, 31.52], "staf-10": [-10.84, 31.52], "staf-11": [-6.73, 31.52], "staf-12": [-3.02, 31.52], "staf-13": [0.69, 31.52], "staf-14": [4.59, 31.52], "staf-15": [8.7, 31.52], "staf-16": [-3.02, 21.55], "staf-17": [0.69, 21.55], "staf-18": [5.57, 19.68], "staf-19": [5.57, 23.31], "staf-20": [28.81, -11.38], "staf-21": [28.81, -5.71], "staf-22": [28.81, 2.3], "staf-23": [28.81, 7.77], "staf-24": [37.6, -2.78], "staf-25": [37.6, 3.27], "staf-26": [37.6, 9.33], "staf-27": [37.6, 15.38], "staf-28": [37.6, 21.44], "staf-29": [37.6, 27.69], "staf-30": [37.6, 33.94], "staf-31": [37.6, 39.8], "staf-32": [24.32, 24.17], "staf-33": [28.81, 38.23], "ahu-timur-2": [40.34, -10.2], "elektrik-2": [26.39, 13.04], "telefon-2": [26.39, 14.99], "bilik-bulat-2": [21, -2], "tangga-barat-laut-2": [-23.84, -4.19], "tangga-selatan-2": [-8.88, 23.08], "tangga-timur-laut-2": [35.65, -16.14]};
+    const START = [-24.16, -5.75]; // where the wall sign is
+
+    const mv = document.getElementById('floor');
+    const sel = document.getElementById('pinTo');
+
+    document.getElementById('bgPick').addEventListener('change', e => {
+      document.body.classList.toggle('light', e.target.value === 'light');
+    });
+
+    document.getElementById('toggleLabels').addEventListener('change', e => {
+      mv.classList.toggle('no-labels', !e.target.checked);
+    });
+
+    function movePin(id) {
+      const [x, z] = ROOMS[id] || START;
+      mv.updateHotspot({ name: 'hotspot-pin', position: `${x}m 0.5m ${z}m` });
+      mv.cameraTarget = `${x}m 0m ${z}m`;
+      mv.cameraOrbit = '-25deg 50deg 45m';
+      sel.value = ROOMS[id] ? id : '';
+    }
+    sel.addEventListener('change', () => {
+      movePin(sel.value);
+      history.replaceState(null, '', sel.value ? '#' + sel.value : location.pathname);
+    });
+    // Open the page as viewer.html#tutorial-1-3 to start with the pin in that room
+    // Show a clear message instead of a blank box if the model file can't be fetched
+    mv.addEventListener('error', () => { document.getElementById('loadError').style.display = 'block'; });
+    mv.addEventListener('load', () => { if (location.hash) movePin(location.hash.slice(1)); });
+  </script>
+</body>
+</html>

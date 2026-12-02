@@ -16,6 +16,23 @@ if ($result) {
     $roomsCount = (int)$result->fetch_assoc()['total'];
 }
 
+// Floors for the Floor dropdown (every floor that has an active room)
+$floors = array_column(
+    $conn->query(
+        'SELECT DISTINCT Room_Location FROM Room
+          WHERE Room_Is_Active = 1 ORDER BY Room_Location'
+    )->fetch_all(MYSQLI_ASSOC),
+    'Room_Location'
+);
+
+// Active rooms: for the room-name suggestions, and given to the 3D map
+// as Room_Code => Room_Name so it can match its labels to real rooms.
+$activeRooms = active_rooms($conn);
+$roomNames   = array_column($activeRooms, 'Room_Name', 'Room_Code');
+
+// The only floor that has a 3D model so far (assets/fcshd-floor1-viewer.html)
+$mapFloor = 'Floor 1';
+
 // Shared <head>, CSS link and nav bar
 $page_title = 'Find Available Rooms';
 require __DIR__ . '/../includes/header.php';
@@ -25,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
 
 <p class="muted">Active rooms in the system: <?= $roomsCount ?></p>
 
-<form id="freeRoomsForm" class="card filters">
+<form id="freeRoomsForm" class="card filters filters-wide">
 
     <div class="form-row">
         <label for="booking_date">Booking Date</label>
@@ -66,6 +83,35 @@ require __DIR__ . '/../includes/header.php';
         >
     </div>
 
+    <div class="form-row">
+        <label for="floor">Floor (Optional)</label>
+        <select id="floor" name="floor">
+            <option value="">All floors</option>
+            <?php foreach ($floors as $f): ?>
+                <option value="<?= e($f) ?>"><?= e($f) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="room_name">Room Name (Optional)</label>
+        <!-- list= shows the real room names as suggestions while typing -->
+        <input
+            type="search"
+            id="room_name"
+            name="room_name"
+            maxlength="100"
+            list="roomNameList"
+            placeholder="e.g. Tutorial"
+            autocomplete="off"
+        >
+        <datalist id="roomNameList">
+            <?php foreach ($activeRooms as $r): ?>
+                <option value="<?= e($r['Room_Name']) ?>"></option>
+            <?php endforeach; ?>
+        </datalist>
+    </div>
+
     <div class="form-row actions">
         <button class="btn" type="submit">Search Rooms</button>
     </div>
@@ -77,6 +123,22 @@ require __DIR__ . '/../includes/header.php';
 <div id="roomResults" class="grid" aria-live="polite">
     <p>Select a date and search for available rooms.</p>
 </div>
+
+<!-- 3D map of Floor 1. Click a room, or type in "Room Name" above, to find it.
+     The map only fills in the search: booking appears after "Search Rooms". -->
+<section class="card floor-map" aria-labelledby="floorMapTitle">
+    <h2 id="floorMapTitle"><?= e($mapFloor) ?> map</h2>
+    <p class="muted">Click a room on the map, or type a room name above. Rooms with a blue edge can be booked.</p>
+    <p id="mapPick" aria-live="polite"></p>
+    <p id="mapNotice" class="muted" hidden></p>
+    <iframe
+        id="floorMap"
+        src="<?= e(url('assets/fcshd-floor1-viewer.html?embed=1')) ?>"
+        title="3D map of <?= e($mapFloor) ?>"
+        data-floor="<?= e($mapFloor) ?>"
+        data-rooms="<?= e(json_encode($roomNames)) ?>"
+    ></iframe>
+</section>
 
 <script src="<?= e(url('assets/js/free_rooms.js')) ?>" defer></script>
 

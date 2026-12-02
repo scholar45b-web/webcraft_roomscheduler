@@ -5,6 +5,8 @@
  * IN:     GET date (required, YYYY-MM-DD)
  *         GET start_time + end_time (optional, HH:MM, give both or neither)
  *         GET attendee_count (optional, whole number >= 1)
+ *         GET floor (optional, exact Room_Location, e.g. "Floor 1")
+ *         GET room_name (optional, part of a Room_Name or Room_Code)
  * TABLE:  READ Room, READ Booking
  * OUT:    {"ok": true,  "data": [ {room...}, ... ]}
  *         {"ok": false, "error": "message"}   (with a 4xx status code)
@@ -37,6 +39,8 @@ $date      = is_string($_GET['date'] ?? null) ? trim($_GET['date']) : '';
 $startTime = is_string($_GET['start_time'] ?? null) ? trim($_GET['start_time']) : '';
 $endTime   = is_string($_GET['end_time'] ?? null) ? trim($_GET['end_time']) : '';
 $attendees = is_string($_GET['attendee_count'] ?? null) ? trim($_GET['attendee_count']) : '';
+$floor     = is_string($_GET['floor'] ?? null) ? trim($_GET['floor']) : '';
+$roomName  = is_string($_GET['room_name'] ?? null) ? trim($_GET['room_name']) : '';
 
 $hasTimes = ($startTime !== '' || $endTime !== '');
 
@@ -65,6 +69,10 @@ if ($attendees !== '' && (!ctype_digit($attendees) || (int)$attendees < 1)) {
     fail('Attendee count must be a whole number of at least 1.');
 }
 
+if (mb_strlen($floor) > 100 || mb_strlen($roomName) > 100) {
+    fail('Floor or room name is too long.');
+}
+
 // ---------- 2. Find the rooms ----------
 // The WHERE clause grows one condition per filled-in filter; the values
 // are bound with ?, so user input never goes into the SQL text.
@@ -79,6 +87,21 @@ if ($attendees !== '') {
     $sql .= ' AND r.Room_Capacity >= ?';
     $types .= 'i';
     $params[] = (int)$attendees;
+}
+
+if ($floor !== '') {
+    $sql .= ' AND r.Room_Location = ?';
+    $types .= 's';
+    $params[] = $floor;
+}
+
+if ($roomName !== '') {
+    // "Part of the name" search. addcslashes() makes a typed % or _ count as
+    // a normal letter instead of a LIKE wildcard.
+    $like = '%' . addcslashes($roomName, '%_\\') . '%';
+    $sql .= ' AND (r.Room_Name LIKE ? OR r.Room_Code LIKE ?)';
+    $types .= 'ss';
+    array_push($params, $like, $like);
 }
 
 if ($hasTimes) {

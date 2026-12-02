@@ -111,6 +111,22 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary); outline-offset: 1px; }
 .form-narrow { max-width: 420px; }
 .filters { display: grid; gap: var(--space-2); }
+
+/* Find a room: 3D floor map at the bottom of the page */
+.floor-map { margin-top: var(--space-4); }
+.floor-map h2 { margin: 0 0 var(--space-1); font-size: 1.2rem; }
+#mapPick:empty { display: none; }
+#mapPick { font-weight: 600; }
+.floor-map iframe {
+  display: block;
+  width: 100%;
+  height: 60vh;
+  min-height: 360px;
+  border: 0;
+  border-radius: var(--radius);
+  margin-top: var(--space-2);
+}
+.floor-map iframe[hidden] { display: none; }   /* floor without a 3D model picked */
 .inline { display: inline; }
 
 /* ---------- Buttons ---------- */
@@ -159,4 +175,7 @@ tr.inactive td { color: var(--c-muted); background: #fafafa; }
   h1 { font-size: 1.8rem; }
   .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-4); }
   .filters { grid-template-columns: repeat(4, 1fr) auto; align-items: end; }
+  /* Find a room has 6 fields: 3 per row, the button on its own row */
+  .filters-wide { grid-template-columns: repeat(3, 1fr); }
+  .filters-wide .actions { grid-column: 1 / -1; }
 }
