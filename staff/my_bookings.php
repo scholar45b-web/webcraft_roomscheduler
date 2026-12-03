@@ -88,7 +88,7 @@ function cancel_form(array $b, string $show, string $class, string $button): voi
 $filters = ['upcoming' => 'Upcoming', 'past' => 'Past', 'all' => 'All'];
 
 $page_title = 'My bookings';
-$body_class = 'theme-cyan';   // light cyan colours, see "My bookings" in base.css
+$body_class = 'page-my-bookings';   // phone "app" layout, see "My bookings" in base.css
 require __DIR__ . '/../includes/header.php';
 ?>
 <!-- Layout: phones get a card list + a floating menu (like an app);

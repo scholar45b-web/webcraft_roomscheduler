@@ -10,5 +10,7 @@ clear_old();
 <footer class="site-footer">
   <div class="container">FCSHD Faculty Room Booking System · UNIMAS</div>
 </footer>
+<?php // Phone: gives each table cell its column name, for the card layout in base.css ?>
+<script src="<?= e(url('assets/js/responsive_tables.js')) ?>" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
  *
  * IN:     $page_title (set by the page before including this file);
  *         $body_class (optional: a page-specific class for <body>, e.g. the
- *         cyan theme on My bookings); current_user() from auth.php
+ *         phone layout on My bookings); current_user() from auth.php
  * OUT:    HTML up to the opening <main>; footer.php closes it
  */
 $user = current_user();

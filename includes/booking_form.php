@@ -200,9 +200,11 @@ $actionUrl = $actionUrl ?? 'booking_save.php';
                 rows="4"><?= $escape($formData['special_requests']) ?></textarea>
         </div>
 
-        <button class="btn" type="submit">
-            <?= $escape($submitLabel) ?>
-        </button>
+        <div class="actions actions-center">
+            <button class="btn" type="submit">
+                <?= $escape($submitLabel) ?>
+            </button>
+        </div>
 
     </form>
 </section>

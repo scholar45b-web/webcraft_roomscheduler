@@ -5,13 +5,15 @@
    ===================================================================== */
 
 :root {
-  --c-bg: #f5f6f8;
+  /* Colour scheme: light cyan page, white cards, teal buttons and links */
+  --c-bg: #effbfb;
   --c-surface: #ffffff;
   --c-text: #1d2330;
   --c-muted: #5d6677;
-  --c-border: #d9dde4;
-  --c-primary: #1f5fa8;
-  --c-primary-dark: #174a84;
+  --c-border: #cfe6e6;
+  --c-primary: #2a9d95;
+  --c-primary-dark: #1f6f68;
+  --c-primary-soft: #e3f6f5;   /* hover backgrounds, table headings */
   --c-danger: #b3261e;
 
   --c-pending-bg: #fff4d6;   --c-pending: #7a5600;
@@ -52,7 +54,7 @@ a { color: var(--c-primary); }
 main.container { padding-bottom: var(--space-5); }
 
 /* ---------- Nav ---------- */
-.nav { background: var(--c-primary); color: #fff; }
+.nav { background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
 .nav-inner {
   display: flex;
   flex-wrap: nowrap;             /* brand left, Menu button right */
@@ -62,7 +64,7 @@ main.container { padding-bottom: var(--space-5); }
   padding-top: var(--space-2);
   padding-bottom: var(--space-2);
 }
-.brand { color: #fff; font-weight: 700; text-decoration: none; }
+.brand { color: var(--c-primary-dark); font-weight: 700; text-decoration: none; }
 
 /* "Menu" dropdown (a <details> element): the button stays in the bar,
    the links open in a white panel under it, on every screen size. */
@@ -71,16 +73,16 @@ main.container { padding-bottom: var(--space-5); }
   list-style: none;                       /* hide the default triangle */
   display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 6px;
-  color: #fff; font-weight: 600; cursor: pointer; user-select: none;
+  border: 1px solid var(--c-border); border-radius: 6px;
+  color: var(--c-primary-dark); font-weight: 600; cursor: pointer; user-select: none;
 }
 .nav-menu summary::-webkit-details-marker { display: none; }
 .nav-menu summary::after { content: "\25BE"; }          /* ▾ */
 .nav-menu[open] summary::after { content: "\25B4"; }    /* ▴ */
-.nav-menu summary:hover { background: rgba(255, 255, 255, 0.12); }
+.nav-menu summary:hover { background: var(--c-primary-soft); }
 .nav-count {                                           /* "3 things waiting" bubble */
   min-width: 1.4em; padding: 0 0.4em; border-radius: 999px;
-  background: #fff; color: var(--c-primary); font-size: 0.8rem; text-align: center;
+  background: var(--c-primary); color: #fff; font-size: 0.8rem; text-align: center;
 }
 .nav-links {
   position: absolute; right: 0; top: calc(100% + var(--space-2)); z-index: 50;
@@ -137,6 +139,16 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary); outline-offset: 1px; }
 .form-narrow { max-width: 420px; }
+/* A page whose content is one centred column (the booking form) */
+.page-center { max-width: 480px; margin: 0 auto; }
+.page-center h1 { text-align: center; }
+.page-center .form-narrow { max-width: none; }   /* the form fills the column */
+.page-center > p { text-align: center; }
+.card > h2:first-child { margin-top: 0; }        /* no extra gap at the top of a card */
+.page-center-wide { max-width: 760px; }          /* centred, room for two form columns */
+.page-center > .toolbar { flex-direction: column; align-items: center; text-align: center; }
+.actions-center { justify-content: center; }     /* buttons in the middle of the form */
+.reset-action { display: grid; gap: var(--space-2); min-width: 220px; }   /* admin: temporary password + buttons */
 .filters { display: grid; gap: var(--space-2); }
 
 /* Find a room: 3D floor map at the bottom of the page */
@@ -156,6 +168,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary);
   margin-top: var(--space-2);
 }
 .floor-map iframe[hidden] { display: none; }   /* floor without a 3D model picked */
+
+/* Find a room: "Filters" button + one-line summary above the map */
+.finder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.finder-bar p { margin: 0; flex: 1 1 240px; }
+#freeRoomsForm { margin-bottom: var(--space-3); }
+#freeRoomsForm[hidden] { display: none; }        /* display:grid would otherwise beat "hidden" */
+#freeRoomsForm ~ .floor-map { margin-top: 0; }
+#freeRoomsForm ~ .floor-map iframe { height: 70vh; }   /* the map is the main part of this page */
 .inline { display: inline; }
 
 /* ---------- Buttons ---------- */
@@ -173,7 +193,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary);
 }
 .btn:hover { background: var(--c-primary-dark); }
 .btn-secondary { background: #fff; color: var(--c-primary); border: 1px solid var(--c-primary); }
-.btn-secondary:hover { background: #eef4fb; }
+.btn-secondary:hover { background: var(--c-primary-soft); }
 .btn-danger { background: var(--c-danger); }
 .btn-danger:hover { background: #8f1e18; }
 .btn-small { padding: var(--space-1) var(--space-2); font-size: 0.9rem; }
@@ -182,9 +202,48 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary);
 .table-wrap { overflow-x: auto; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--c-border); vertical-align: top; }
-th { background: #eef1f5; font-size: 0.9rem; white-space: nowrap; }
+th { background: var(--c-primary-soft); font-size: 0.9rem; white-space: nowrap; }
 tr.inactive td { color: var(--c-muted); background: #fafafa; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Phone only (below 768px): every table becomes a stack of cards, one per
+   row, so nothing scrolls sideways. Each cell shows its column name on the
+   left (data-label, filled in by responsive_tables.js) and its value on the
+   right. Edit / Delete / Approve buttons end up at the bottom of the card.
+   (A max-width query, because this undoes the table look instead of adding
+   to it; from 768px the normal table rules above apply unchanged.) */
+@media (max-width: 767.98px) {
+  .table-wrap { overflow: visible; background: none; border: 0; border-radius: 0; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead {                       /* hidden on screen, still read by screen readers */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .table-wrap tr {
+    margin-bottom: var(--space-3); padding: var(--space-2) 0;
+    background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius);
+  }
+  .table-wrap tr[hidden] { display: none; }  /* rows hidden by the search box (filters.js) */
+  /* Label in a fixed 6.5rem strip on the left (absolutely placed), the
+     cell's own content flows normally on the right, however many parts it has */
+  .table-wrap td {
+    position: relative; min-height: 1.9rem;
+    padding: var(--space-1) var(--space-3) var(--space-1) calc(6.5rem + var(--space-3) + var(--space-2));
+    border: 0; overflow-wrap: anywhere;
+  }
+  .table-wrap td::before {
+    content: attr(data-label);
+    position: absolute; left: var(--space-3); top: var(--space-1); width: 6.5rem;
+    font-size: 0.85rem; font-weight: 600; color: var(--c-muted); line-height: 1.8;
+  }
+  /* cells without a column name (e.g. "No rooms found") use the full width */
+  .table-wrap td:not([data-label]),
+  .table-wrap td[data-label=""] { padding-left: var(--space-3); }
+  .table-wrap td:not([data-label])::before,
+  .table-wrap td[data-label=""]::before { display: none; }
+  .table-wrap td:empty { display: none; }
+  .table-wrap tr.inactive { background: #f4f6f6; }
+  .table-wrap tr.inactive td { background: none; }
+}
 
 /* ---------- Badges ---------- */
 .badge { display: inline-block; padding: 2px var(--space-2); border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
@@ -251,25 +310,12 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
   }
 }
 
-/* ---------- My bookings (staff): cyan theme + phone "app" layout ----------
-   <body class="theme-cyan"> is set by staff/my_bookings.php only.
+/* ---------- My bookings (staff): phone "app" layout ----------
+   <body class="page-my-bookings"> is set by staff/my_bookings.php only.
    Phone (default): stats row, a card list, an "Add booking" bar fixed at
    the bottom, a floating "..." menu (Back / Home / Exit) and a "Filter"
    tab on the left edge that slides in the Upcoming / Past / All drawer.
    Tablet/desktop (768px+): the normal table and filter row come back. */
-.theme-cyan {
-  --c-bg: #effbfb;             /* page background: very light cyan */
-  --c-primary: #2a9d95;        /* buttons and links: teal */
-  --c-primary-dark: #1f6f68;
-  --c-border: #cfe6e6;
-}
-.theme-cyan .nav { background: #fff; border-bottom: 1px solid var(--c-border); }
-.theme-cyan .brand { color: var(--c-primary-dark); }
-.theme-cyan .nav-menu summary { color: var(--c-primary-dark); border-color: var(--c-border); }
-.theme-cyan .nav-menu summary:hover { background: #e3f6f5; }
-.theme-cyan .nav-count { background: var(--c-primary); color: #fff; }
-.theme-cyan .btn-secondary:hover { background: #e3f6f5; }
-.theme-cyan th { background: #e3f6f5; }
 
 .bk-today { margin: calc(-1 * var(--space-2)) 0 0; }
 .bk-desktop { display: none; }                 /* desktop-only bits */
@@ -294,9 +340,9 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
 .bk-bin:hover { color: var(--c-danger); }
 
 /* "Add booking" bar, always at the bottom of the phone screen */
-body.theme-cyan { padding-bottom: 5.5rem; }   /* so the bar never covers the last booking */
-.theme-cyan main.container { padding-left: 2.75rem; }   /* room for the Filter tab on the left edge */
-.theme-cyan .site-footer { display: none; }             /* phone: the bar replaces the footer */
+body.page-my-bookings { padding-bottom: 5.5rem; }   /* so the bar never covers the last booking */
+.page-my-bookings main.container { padding-left: 2.75rem; }   /* room for the Filter tab on the left edge */
+.page-my-bookings .site-footer { display: none; }             /* phone: the bar replaces the footer */
 .bk-bottom-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   padding: var(--space-3);
@@ -348,9 +394,9 @@ body.theme-cyan { padding-bottom: 5.5rem; }   /* so the bar never covers the las
 .bk-backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.3); }
 
 @media (min-width: 768px) {
-  body.theme-cyan { padding-bottom: 0; }
-  .theme-cyan main.container { padding-left: var(--space-3); }
-  .theme-cyan .site-footer { display: block; }
+  body.page-my-bookings { padding-bottom: 0; }
+  .page-my-bookings main.container { padding-left: var(--space-3); }
+  .page-my-bookings .site-footer { display: block; }
   .bk-desktop { display: block; }
   .bk-stats .bk-desktop { display: block; }
   .bk-stats { grid-template-columns: repeat(4, minmax(0, 160px)); }

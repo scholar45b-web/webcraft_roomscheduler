@@ -60,11 +60,20 @@ $page_title = 'Find Available Rooms';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<h1>Find Available Rooms</h1>
+<!-- Layout: the 3D map is the main part of the page. The search form is
+     folded away behind the "Filters" button. After a date (and time) is
+     picked, rooms that are free turn green on the map, and clicking a
+     green room name opens its booking form. The same free rooms are also
+     listed as cards under the map. Script: assets/js/free_rooms.js -->
+<h1>Find a room</h1>
 
-<p class="muted">Active rooms in the system: <?= $roomsCount ?></p>
+<div class="finder-bar">
+    <button type="button" class="btn" id="filterToggle"
+            aria-controls="freeRoomsForm" aria-expanded="false">Filters <span aria-hidden="true">&#9662;</span></button>
+    <p id="filterSummary" aria-live="polite">Open <strong>Filters</strong> and pick a date and time: the free rooms turn green on the map.</p>
+</div>
 
-<form id="freeRoomsForm" class="card filters filters-wide">
+<form id="freeRoomsForm" class="card filters filters-wide" hidden>
 
     <div class="form-row">
         <label for="booking_date">Booking Date</label>
@@ -142,15 +151,11 @@ require __DIR__ . '/../includes/header.php';
 
 <p id="searchMessage" class="muted" aria-live="polite"></p>
 
-<div id="roomResults" class="grid" aria-live="polite">
-    <p>Select a date and search for available rooms.</p>
-</div>
-
-<!-- 3D floor maps. Click a room, or type in "Room Name" above, to find it.
-     The map only fills in the search: booking appears after "Search Rooms". -->
+<!-- 3D floor maps. Before a search: clicking a room fills in "Room Name".
+     After a search: green = free at that time, and clicking it books it. -->
 <section class="card floor-map" aria-labelledby="floorMapTitle">
     <h2 id="floorMapTitle">Floor map</h2>
-    <p class="muted">Click a room on the map, or type a room name above. Rooms with a blue edge can be booked.</p>
+    <p class="muted" id="mapHelp">Rooms with a teal edge can be booked. Drag to turn the map, scroll or pinch to zoom.</p>
 
     <!-- One button per floor that has a 3D model -->
     <div class="floor-tabs" role="group" aria-label="Choose a floor map">
@@ -172,6 +177,13 @@ require __DIR__ . '/../includes/header.php';
         data-room-floors="<?= e(json_encode($roomFloors)) ?>"
     ></iframe>
 </section>
+
+<h2>Free rooms list</h2>
+<div id="roomResults" class="grid" aria-live="polite">
+    <p class="muted">After a search, the free rooms are listed here too.</p>
+</div>
+
+<p class="muted">Active rooms in the system: <?= $roomsCount ?></p>
 
 <script src="<?= e(url('assets/js/free_rooms.js')) ?>" defer></script>
 

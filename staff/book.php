@@ -98,6 +98,8 @@ $page_title = 'Book a Room';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<?php // .page-center: heading, form and link in one column in the middle of the page ?>
+<div class="page-center">
 <h1>Room Booking</h1>
 
 <?php require __DIR__ . '/../includes/booking_form.php'; ?>
@@ -105,5 +107,6 @@ require __DIR__ . '/../includes/header.php';
 <p>
     <a href="free_rooms.php">Back to room search</a>
 </p>
+</div>
 
 <?php require __DIR__ . '/../includes/footer.php';

@@ -17,8 +17,10 @@ if ($user) {
 $page_title = 'Forgot password';
 require __DIR__ . '/includes/header.php';
 ?>
+<?php // Centred column: heading, form and buttons in the middle of the page ?>
+<div class="page-center">
 <h1>Forgot your password?</h1>
-<p class="form-narrow">Send a request to the faculty admin. They will set a temporary
+<p>Send a request to the faculty admin. They will set a temporary
   password and contact you (by phone or in person) to give it to you.</p>
 <form class="card form-narrow" method="post" action="<?= e(url('auth/forgot_save.php')) ?>">
   <?= csrf_field() ?>
@@ -32,9 +34,10 @@ require __DIR__ . '/includes/header.php';
     <textarea id="note" name="note" rows="3" maxlength="255"
               placeholder="e.g. best time to call me"><?= e(old('note')) ?></textarea>
   </div>
-  <div class="actions">
+  <div class="actions actions-center">
     <button class="btn" type="submit">Send request</button>
     <a class="btn btn-secondary" href="<?= e(url('index.php')) ?>">Back to log in</a>
   </div>
 </form>
+</div>
 <?php require __DIR__ . '/includes/footer.php';
