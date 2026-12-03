@@ -1,4 +1,17 @@
 <?php
+/*
+ * staff/book.php — the new-booking form (Staff).
+ *
+ * IN:     GET room_id (required), and optionally date, start_time,
+ *         end_time, attendee_count — filled in by Find a room (a "Book
+ *         this" card or a green room clicked on the 3D map)
+ * TABLE:  READ Room (the chosen room must exist and be active; the list
+ *         of active rooms for the dropdown comes from active_rooms())
+ * OUT:    the shared form (includes/booking_form.php) with those values
+ *         filled in. It posts to staff/booking_save.php. A bad room_id or
+ *         an attendee count above the room's capacity stops with a short
+ *         message instead of the form.
+ */
 // Login + Staff check (uses the shared login system in includes/auth.php)
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';

@@ -1,4 +1,23 @@
 <?php
+/*
+ * staff/booking_save.php — saves a new booking request (Staff, POST only).
+ *
+ * IN:     POST csrf, mode (new | again), room_id, title, date, start_time,
+ *         end_time, attendee_count, special_requests — from the form in
+ *         includes/booking_form.php
+ * CHECKS: CSRF; title 1-255 characters; attendees a whole number, at least
+ *         1 and not above the room's capacity; date/times through
+ *         validate_booking() (date not in the past, 08:00-17:00, start before
+ *         end); the room exists and is active; no APPROVED booking in that
+ *         room overlaps (checked again inside the transaction, so two
+ *         people can't both get the same slot approved in between)
+ * TABLE:  READ Room, Booking; INSERT Booking (Booking_Status = 'Pending',
+ *         Booking_Queued_At = NOW()) in a transaction
+ * OUT:    success -> redirect to staff/my_bookings.php?msg=submitted, or
+ *         ?msg=waitlisted when another Pending request already overlaps
+ *         (yours queues behind it). Any error -> this page shows the form
+ *         again with the messages and the typed values kept.
+ */
 // Login + Staff check (uses the shared login system in includes/auth.php)
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
@@ -235,6 +254,8 @@ $page_title = 'Booking Not Submitted';
 require __DIR__ . '/../includes/header.php';
 ?>
 
+<?php // Same centred column as staff/book.php ?>
+<div class="page-center">
 <h1>Booking Not Submitted</h1>
 
 <?php require __DIR__ . '/../includes/booking_form.php'; ?>
@@ -242,5 +263,6 @@ require __DIR__ . '/../includes/header.php';
 <p>
     <a href="free_rooms.php">Back to room search</a>
 </p>
+</div>
 
 <?php require __DIR__ . '/../includes/footer.php';

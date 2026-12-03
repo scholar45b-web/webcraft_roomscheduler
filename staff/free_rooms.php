@@ -1,4 +1,19 @@
 <?php
+/*
+ * staff/free_rooms.php — "Find a room" (Staff home page).
+ *
+ * IN:     nothing (the search form is read by assets/js/free_rooms.js)
+ * TABLE:  READ Room (count of active rooms, the floors for the Floor
+ *         dropdown, the active rooms for the name suggestions and for the
+ *         3D map's labels). The map viewer files in assets/ are read too,
+ *         to learn which floor's map shows each room (data-room="...").
+ * OUT:    the search form, the 3D floor map (an iframe) and an empty
+ *         results list. The search itself happens without reloading:
+ *         free_rooms.js calls api/free_rooms.php with fetch() and turns
+ *         the free rooms green on the map and lists them as cards.
+ *         Booking links go to staff/book.php; "See available times" to
+ *         staff/room_availability.php.
+ */
 // Login + Staff check (uses the shared login system in includes/auth.php)
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/booking_rules.php';
