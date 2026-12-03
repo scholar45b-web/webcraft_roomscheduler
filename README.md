@@ -8,6 +8,11 @@ KMK3393 Web Programming · Group WebCraft
 
 **Live site:** https://webt1.great-site.net/
 
+> **Teammates:** start with **[docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md)**. It
+> walks you through installing everything, which files are yours to
+> annotate, and how to send changes back. To change anything else, see
+> [Changing the site](#changing-the-site) below.
+
 ## Demo logins (test data only)
 
 | Role | Email | Password |
@@ -33,17 +38,99 @@ KMK3393 Web Programming · Group WebCraft
 ## Folder map
 
 ```
-index.php            login page (both roles)
-auth/                login.php, logout.php
-includes/            db.php, auth.php (sessions + require_role), helpers.php,
-                     header.php, footer.php, config.php (not in git)
-admin/               accounts, rooms, requests (Admin only)
-staff/               rooms browse, free-rooms search, bookings (Staff only)
-api/                 JSON endpoints for fetch()            (Step 6)
-assets/css/base.css  the one stylesheet (mobile-first)
-sql/                 schema + seed data
-docs/                flow diagram, AI log
+index.php              login page (both roles)
+change_password.php    change your own password (both roles)
+forgot_password.php    ask the admin for a password reset (public)
+auth/                  form handlers: login, logout, password_save, forgot_save
+includes/              db.php (connection), auth.php (sessions, require_role),
+                       helpers.php (e(), url(), redirect(), flash, CSRF),
+                       header.php / footer.php (top and bottom of every page),
+                       booking_form.php + booking_rules.php (shared booking code),
+                       config.example.php (template), config.php (NOT in git)
+admin/                 Admin pages: requests inbox, rooms, accounts,
+                       reset requests, facility feedback (+ their *_save handlers)
+staff/                 Staff pages: Find a room, booking form, my bookings,
+                       room timetable, facility feedback
+api/free_rooms.php     JSON answer for the Find a room search (called with fetch())
+assets/css/base.css    the one stylesheet (mobile-first, colours at the top)
+assets/js/             one small script per page (each file says which page)
+assets/fcshd-floor*    the 3D floor maps (viewer pages + .glb models)
+assets/img/            the login page picture
+sql/                   01-07: tables and test data, imported in order
+docs/                  TEAM_GUIDE.md, ai_log.md
 ```
+
+## Changing the site
+
+### Where do I change…?
+
+| I want to change… | Open |
+|---|---|
+| Colours, fonts, spacing (whole site) | `assets/css/base.css`, the `:root` block at the top |
+| Layout of one page on phones / desktop | `assets/css/base.css`, search for that page's class names |
+| The menu links | `includes/header.php` (the `$menu` lists, one per role) |
+| Text or layout of a page | the page itself, e.g. `staff/my_bookings.php` |
+| What happens when a form is submitted | the file in the form's `action="..."`, e.g. `staff/booking_save.php` |
+| Booking rules (opening hours, overlap check) | `includes/booking_rules.php` |
+| The booking form's fields | `includes/booking_form.php` (used by `staff/book.php` and `staff/booking_save.php`) |
+| Find a room search results | `api/free_rooms.php` (server) and `assets/js/free_rooms.js` (screen) |
+| Room labels / colours on the 3D map | `assets/fcshd-floor*-viewer.html` (all 4 files) |
+| Who may open a page | the `require_role('Admin')` / `require_role('Staff')` line at its top |
+| Session timeout (30 min) | `SESSION_IDLE_MINUTES` in `includes/auth.php` |
+| Test data (rooms, users, bookings) | `sql/02`-`05`, then re-import (see below) |
+
+Every PHP page starts with a comment saying what comes in (**IN**), what is
+checked (**CHECKS**), which tables it uses (**TABLE**) and where the user
+goes next (**OUT**). Read that first: it tells you where to look.
+
+### Steps for any change
+
+1. **Branch:** in GitHub Desktop, *Current branch → New branch* from `main`,
+   named after the change (e.g. `fix-room-capacity-text`).
+2. **Edit** in VS Code, with the site running locally
+   (`C:\xampp\php\php.exe -S localhost:8000`).
+3. **Test:**
+   - `C:\xampp\php\php.exe -l path\to\file.php` must say *No syntax errors*.
+   - Click through the page you changed **as both Admin and Staff**.
+   - Shrink the browser to phone width (or press F12 → device toolbar):
+     nothing may scroll sideways.
+4. **Commit** in GitHub Desktop. Check `includes/config.php` is **not** in
+   the list of changed files. Then **Push** and **Create Pull Request**.
+5. The group leader reviews it, merges it into `main` and updates the live
+   site.
+
+### Rules that keep the marks (from the brief)
+
+- **SQL:** always `$conn->prepare(...)` with `?` placeholders and
+  `bind_param`. Never put a `$variable` inside the SQL text.
+- **Every page** starts with `require_role(...)`. **Every form handler**
+  calls `check_csrf()`, and every form has `<?= csrf_field() ?>`.
+- **Every output** of data goes through `e(...)` (stops HTML/script injection).
+- **Every new page or handler** gets the IN / CHECKS / TABLE / OUT header,
+  in your own words.
+- **"Delete"** buttons deactivate or cancel (soft delete) and ask
+  `confirm(...)` first. Rows are never really deleted.
+- **Don't rename files** (our documentation refers to them by name) and
+  **never commit** `includes/config.php` or any real password.
+- Used AI for it? Add a row to `docs/ai_log.md`.
+
+### Changing the database
+
+- Never edit a table by hand only in phpMyAdmin: the change must be in a
+  `.sql` file, or nobody else (and not the live site) gets it.
+- **New table or column:** add it to `sql/01_schema.sql` (so a fresh install
+  has it) **and** write a new file `sql/08_<what>.sql` with just the change
+  (`ALTER TABLE …` / `CREATE TABLE …`), so existing databases can be
+  updated without wiping them. Add the new file to the import order in this
+  README.
+- **Re-importing everything** (01 → 07) wipes all data, including bookings
+  made on the live site. Only do that on the live site when the group agrees.
+
+### Putting changes online
+
+Only the group leader does this, because it needs the live database password:
+merge to `main`, rebuild the upload package (kept outside this repo),
+upload it to InfinityFree, and run any new `sql/` file in phpMyAdmin.
 
 ## Decisions (defaults chosen while building)
 
@@ -65,19 +152,37 @@ docs/                flow diagram, AI log
 
 **Booking requests (admin inbox)**
 - The inbox opens on Pending requests; tabs show Approved, Rejected,
-  Cancelled or All. It can be filtered by room and date and sorted by
-  date, room or queue order (`Booking_Queued_At`).
+  Cancelled or All. A search box finds requests by title, staff name or
+  email, room, special requests or booking number. They can also be
+  filtered by room and date and sorted by date, room or queue order
+  (`Booking_Queued_At`).
 - Approve is **blocked** if an Approved booking already overlaps it, if the
   start time has passed, or if the room was deactivated. Those requests can
   only be rejected.
 - Remarks are optional on approve and **required on reject**, so the staff
-  member sees why in My bookings.
+  member sees why in My bookings. The browser stops an empty reject
+  (`assets/js/requests.js`) and the server checks again.
 - The status change and the `Booking_Approval` row are saved in one
   transaction. The booking and room rows are locked (`FOR UPDATE`), so two
   admins can't approve overlapping requests at the same moment.
 - After an approval, other Pending requests for an overlapping time stay
   Pending (the waitlist) and now show as clashing; they get the room only if
   the approved booking is cancelled. Rejected is final.
+
+**Find a room** (staff home page)
+- Booking Date and Room Name are always shown; times, attendees and floor
+  are under **More filters**.
+- Picking a date searches by itself (`fetch()` to `api/free_rooms.php`, no
+  page reload). Free rooms turn green on the 3D map and each floor button
+  shows how many are free. Clicking a green room opens its booking form
+  (if a time is picked) or its timetable for that day.
+- Before a search, clicking a room on the map fills in Room Name; clicking it
+  again deselects it.
+
+**My bookings**
+- On phones the bookings are cards, with the Upcoming / Past / All filter in
+  a side drawer; on desktop they are a table.
+- Clicking a room name opens the facility feedback form for that room.
 
 **Facility feedback** (needs `sql/05` and `sql/07_facility_feedback.sql`)
 - Staff open **Feedback** in the menu (or "Report it" on a room's page), pick
