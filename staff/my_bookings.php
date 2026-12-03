@@ -9,8 +9,10 @@
  *         coloured status badge and a Cancel button (posts to
  *         booking_cancel.php) on bookings that are still Pending/Approved
  *         and haven't started.
- *         Phone: a card list, filters in a side drawer, a floating
- *         Back/Home/Exit menu. Tablet/desktop: a table. JS: my_bookings.js
+ *         Phone: a card list and the filters in a side drawer.
+ *         Tablet/desktop: a table. JS: my_bookings.js
+ *         Each room name links to staff/feedback.php?room=ID, so staff can
+ *         report a facility problem in a room they booked.
  *
  * Only rows where Booking_Requester_ID = the logged-in user are read,
  * so nobody can see anyone else's bookings.
@@ -38,7 +40,7 @@ $sql = "SELECT b.Booking_ID, b.Booking_Title, b.Booking_Date,
                TIME_FORMAT(b.Booking_End_Time,   '%H:%i') AS End_Time,
                b.Booking_Attendee_Count, b.Booking_Status,
                TIMESTAMP(b.Booking_Date, b.Booking_Start_Time) > NOW() AS Not_Started,
-               r.Room_Code, r.Room_Name,
+               r.Room_ID, r.Room_Code, r.Room_Name,
                a.Booking_Approval_Remarks
           FROM Booking b
           JOIN Room r ON r.Room_ID = b.Booking_Room_ID
@@ -141,7 +143,9 @@ require __DIR__ . '/../includes/header.php';
         <span class="badge badge-<?= e(strtolower($b['Booking_Status'])) ?>"><?= e($b['Booking_Status']) ?></span>
       </div>
       <div class="bk-row bk-room">
-        <h3><?= e($b['Room_Name']) ?></h3>
+        <?php // Room name -> the feedback form with this room already chosen ?>
+        <h3><a class="room-feedback-link" href="<?= e(url('staff/feedback.php?room=' . $b['Room_ID'])) ?>"
+               title="Report how this room's facilities are working"><?= e($b['Room_Name']) ?></a></h3>
         <?php if (can_cancel($b)): ?>
           <?php // Bin icon (drawn with SVG, no image file needed) ?>
           <?php cancel_form($b, $show, 'bk-bin', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm3.5 0v8H15v-8h-1.5z"/></svg>'); ?>
@@ -174,7 +178,9 @@ require __DIR__ . '/../includes/header.php';
         <tr>
           <td><?= e(date('D j M Y', strtotime($b['Booking_Date']))) ?></td>
           <td><?= e($b['Start_Time']) ?>–<?= e($b['End_Time']) ?></td>
-          <td><?= e($b['Room_Name']) ?> <span class="muted">(<?= e($b['Room_Code']) ?>)</span></td>
+          <td><a href="<?= e(url('staff/feedback.php?room=' . $b['Room_ID'])) ?>"
+                 title="Report how this room's facilities are working"><?= e($b['Room_Name']) ?></a>
+              <span class="muted">(<?= e($b['Room_Code']) ?>)</span></td>
           <td><?= e($b['Booking_Title']) ?></td>
           <td><?= e($b['Booking_Attendee_Count']) ?></td>
           <td>
@@ -195,22 +201,9 @@ require __DIR__ . '/../includes/header.php';
 </div>
 <?php endif; ?>
 
-<?php // ---------- Phone only: "Add booking" bar + floating menu ---------- ?>
+<?php // ---------- Phone only: "Add booking" bar ---------- ?>
 <div class="bk-bottom-bar">
   <a class="btn bk-add" href="<?= e(url('staff/free_rooms.php')) ?>">Add booking</a>
-</div>
-
-<div class="fab" id="fab">
-  <nav class="fab-menu" id="fabMenu" aria-label="Quick menu" hidden>
-    <button type="button" class="fab-item fab-back" id="fabBack">&larr; Back</button>
-    <a class="fab-item fab-home" href="<?= e(url(home_for($me['role']))) ?>">&#8962; Home</a>
-    <a class="fab-item fab-exit" href="<?= e(url('auth/logout.php')) ?>">&#x21E5; Exit</a>
-  </nav>
-  <button type="button" class="fab-toggle" id="fabToggle"
-          aria-controls="fabMenu" aria-expanded="false" aria-label="Open quick menu">
-    <span class="fab-dots" aria-hidden="true">&middot;&middot;&middot;</span>
-    <span class="fab-x" aria-hidden="true">&times;</span>
-  </button>
 </div>
 
 <script src="<?= e(url('assets/js/my_bookings.js')) ?>" defer></script>

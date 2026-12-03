@@ -34,7 +34,7 @@ $remarks  = post_str('remarks');
 // so nothing unexpected can be slipped into the redirect.
 parse_str(post_str('back'), $backIn);
 $back = 'admin/requests.php';
-$keep = array_intersect_key(array_filter($backIn, 'is_string'), array_flip(['status', 'room', 'date', 'sort']));
+$keep = array_intersect_key(array_filter($backIn, 'is_string'), array_flip(['status', 'q', 'room', 'date', 'sort']));
 if ($keep) {
     $back .= '?' . http_build_query($keep);
 }

@@ -169,11 +169,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--c-primary);
 }
 .floor-map iframe[hidden] { display: none; }   /* floor without a 3D model picked */
 
-/* Find a room: "Filters" button + one-line summary above the map */
-.finder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
-.finder-bar p { margin: 0; flex: 1 1 240px; }
+/* Find a room: top row (date, room name, buttons) always shown; the
+   optional filters fold out underneath ("More filters"). Phone: one column. */
 #freeRoomsForm { margin-bottom: var(--space-3); }
-#freeRoomsForm[hidden] { display: none; }        /* display:grid would otherwise beat "hidden" */
+.finder-top, .finder-more { display: grid; gap: 0 var(--space-3); }
+.finder-more { border-top: 1px solid var(--c-border); padding-top: var(--space-3); }
+.finder-more[hidden] { display: none; }        /* display:grid would otherwise beat "hidden" */
+.finder-buttons { align-self: end; }
+.finder-summary { margin: 0 0 var(--space-2); }
+@media (min-width: 768px) {
+  .finder-top { grid-template-columns: 1fr 1.4fr auto; align-items: end; }
+  .finder-more { grid-template-columns: repeat(4, 1fr); }
+}
 #freeRoomsForm ~ .floor-map { margin-top: 0; }
 #freeRoomsForm ~ .floor-map iframe { height: 70vh; }   /* the map is the main part of this page */
 .inline { display: inline; }
@@ -289,6 +296,7 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
   /* Find a room has 6 fields: 3 per row, the button on its own row */
   .filters-wide { grid-template-columns: repeat(3, 1fr); }
   .filters-wide .actions { grid-column: 1 / -1; }
+  .filters-wide .filter-search { grid-column: 1 / -1; }   /* search box across the whole row */
 }
 
 /* ---------- Login page: form left, picture right ----------
@@ -313,8 +321,8 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
 /* ---------- My bookings (staff): phone "app" layout ----------
    <body class="page-my-bookings"> is set by staff/my_bookings.php only.
    Phone (default): stats row, a card list, an "Add booking" bar fixed at
-   the bottom, a floating "..." menu (Back / Home / Exit) and a "Filter"
-   tab on the left edge that slides in the Upcoming / Past / All drawer.
+   the bottom, and a "Filter" tab on the left edge that slides in the
+   Upcoming / Past / All drawer. Room names link to the feedback form.
    Tablet/desktop (768px+): the normal table and filter row come back. */
 
 .bk-today { margin: calc(-1 * var(--space-2)) 0 0; }
@@ -334,6 +342,7 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
 .bk-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .bk-time { font-size: 0.8rem; font-weight: 600; }
 .bk-room h3 { margin: var(--space-1) 0; font-size: 1.25rem; }
+.room-feedback-link { color: inherit; text-decoration: underline dotted var(--c-primary); text-underline-offset: 4px; }
 .bk-sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
 .bk-remark { font-style: italic; }
 .bk-bin { background: none; border: 0; padding: var(--space-1); color: var(--c-text); cursor: pointer; }
@@ -349,31 +358,6 @@ body.page-my-bookings { padding-bottom: 5.5rem; }   /* so the bar never covers t
   background: rgba(239, 251, 251, 0.95); border-top: 1px solid var(--c-border);
 }
 .bk-add { display: block; text-align: center; padding: 0.8rem; border-radius: var(--radius); }
-
-/* Floating "..." menu (bottom right, above the bar) */
-.fab {
-  position: fixed; right: var(--space-3); bottom: 6rem; z-index: 30;
-  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2);
-}
-.fab-toggle {
-  width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--c-primary-dark); color: #fff; font-size: 1.6rem; line-height: 1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-.fab .fab-x { display: none; font-size: 2.2rem; }
-.fab.open .fab-toggle { background: #8e2a2a; }    /* dark red "close" button */
-.fab.open .fab-dots { display: none; }
-.fab.open .fab-x { display: inline; }
-.fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
-.fab-menu[hidden] { display: none; }               /* display:flex would otherwise beat "hidden" */
-.fab-item {
-  min-width: 120px; padding: 0.6rem 1.2rem; border: 0; border-radius: 999px;
-  font: inherit; font-weight: 600; color: #fff; text-decoration: none; text-align: left;
-  cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-.fab-back { background: #7fb3e0; }
-.fab-home { background: #a9a92a; }
-.fab-exit { background: #c43c57; }
 
 /* "Filter" tab on the left edge + the drawer it opens */
 .bk-filter-tab {
@@ -401,7 +385,7 @@ body.page-my-bookings { padding-bottom: 5.5rem; }   /* so the bar never covers t
   .bk-stats .bk-desktop { display: block; }
   .bk-stats { grid-template-columns: repeat(4, minmax(0, 160px)); }
   .toolbar .bk-desktop { display: inline-block; }
-  .bk-list, .bk-bottom-bar, .fab, .bk-filter-tab, .bk-filter-title { display: none; }
+  .bk-list, .bk-bottom-bar, .bk-filter-tab, .bk-filter-title { display: none; }
   .bk-backdrop { display: none !important; }
   /* The drawer becomes the normal button row again */
   .bk-filter-panel {

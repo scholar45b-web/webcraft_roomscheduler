@@ -110,11 +110,18 @@
     .hotspot.free::after { content: " \2713"; }   /* tick */
     .hotspot.busy { opacity: .35; }
     .hotspot.free.selected { background: var(--red); }
+    /* Hover: a label always comes to the front at full strength, even when it
+       is faded (behind a wall, or not free) or squashed under its neighbours */
+    .hotspot:not(.pin):hover, .hotspot:not(.pin):focus-visible {
+      opacity: 1 !important; z-index: 1000; transform: translateY(-50%) scale(1.12);
+      outline: 2px solid var(--fcshd); outline-offset: 1px;
+    }
 
     /* Embedded: only the 3D model, filling the frame */
     html.embed body { overflow: hidden; }
     html.embed .title, html.embed .bar { display: none; }
     html.embed model-viewer { height: 100vh; }
+    html.embed .hotspot.pin { display: none !important; }   /* no "Anda berada di sini" pin on the booking page */
   </style>
 </head>
 <body>
@@ -275,6 +282,7 @@
     //   floorMap.setRoomNames({BME1: 'Bilik Mesyuarat Event 1', ...})  ACTIVE rooms from the database
     //   floorMap.filter('percetakan')   show only matching labels (highlighted), hide the rest
     //   floorMap.onPick = fn            called with {label, code} when a room is clicked
+    //   floorMap.onUnpick = fn        called when the selected room is clicked again (deselect)
     //   floorMap.markAvailable(['TR6', ...])  green = free at the searched time; null = clear
     const labels = [...mv.querySelectorAll('.hotspot:not(.pin)')];
     let roomNames = {};   // Room_Code -> Room_Name
@@ -313,6 +321,12 @@
     }
 
     function pickLabel(btn) {
+      // Clicking the room that is already selected deselects it
+      if (btn.classList.contains('selected')) {
+        btn.classList.remove('selected');
+        if (typeof window.floorMap.onUnpick === 'function') window.floorMap.onUnpick();
+        return;
+      }
       labels.forEach(b => b.classList.toggle('selected', b === btn));
       focusLabel(btn);
       if (typeof window.floorMap.onPick === 'function') {
@@ -354,9 +368,12 @@
           const free = Array.isArray(codes) && codes.includes(btn.dataset.room);
           btn.classList.toggle('free', free);
           btn.classList.toggle('busy', Array.isArray(codes) && !free);
+          // after a search a click books the room, so no room stays "selected"
+          if (Array.isArray(codes)) btn.classList.remove('selected');
         });
       },
-      onPick: null
+      onPick: null,
+      onUnpick: null   // called when the selected room is clicked again
     };
   </script>
 </body>

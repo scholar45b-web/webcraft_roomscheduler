@@ -1,7 +1,8 @@
 /*
  * free_rooms.js — the "Find a room" page (staff/free_rooms.php).
  *
- * 1. "Filters" button: folds the search form open and closed.
+ * 1. "More filters" button: folds the optional filters (times, attendees,
+ *    floor) open and closed. Booking Date and Room Name are always shown.
  * 2. Search: asks api/free_rooms.php which rooms are free, then
  *      - colours them green on the 3D map (the others fade),
  *      - shows "· 3 free" on each floor button,
@@ -10,6 +11,7 @@
  *    picked, so the map updates without pressing "Search Rooms".
  * 3. Clicking a room on the map:
  *      - before a search: puts its name in "Room Name" (narrows the search);
+ *        clicking the same room again deselects it and clears "Room Name";
  *      - after a search, green room + a time picked: opens its booking form;
  *      - after a search, green room + no time: opens its day timetable;
  *      - after a search, faded room: says it isn't free.
@@ -27,13 +29,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // null = no search yet (or the filters were changed into something incomplete)
     let lastSearch = null;
 
-    // ---------- 1. Filters button ----------
+    // ---------- 1. "More filters" button ----------
+    const more = document.getElementById('moreFilters');
     const setFilters = function (open) {
-        form.hidden = !open;
+        more.hidden = !open;
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) document.getElementById('booking_date').focus();
+        if (open) document.getElementById('start_time').focus();
     };
-    toggle.addEventListener('click', function () { setFilters(form.hidden); });
+    toggle.addEventListener('click', function () { setFilters(more.hidden); });
 
     // ---------- 3D floor maps ----------
     // The map pages are on the same site, so this page can call the
@@ -155,7 +158,16 @@ document.addEventListener('DOMContentLoaded', function () {
         floorSelect.value = '';
         getMap().filter(dbName);
         mapPick.textContent = 'Selected: ' + room.label + ' (' + dbName + ', ' + room.code + ').'
-            + ' Open Filters and choose a date and time to book it.';
+            + ' Pick a date (and a time under More filters) to book it. Click it again to deselect.';
+    };
+
+    // The selected room was clicked again: undo the selection
+    const onUnpick = function () {
+        nameInput.value = '';
+        const map = getMap();
+        if (map) map.filter('');
+        mapPick.textContent = '';
+        if (lastSearch) search(true);   // the list was narrowed to that room: widen it again
     };
 
     const connectMap = function () {
@@ -163,6 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!map) return;
         map.setRoomNames(roomNames);
         map.onPick = onPick;
+        map.onUnpick = onUnpick;
         map.filter(nameInput.value);
         paintMap();
     };
@@ -283,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!date) {
             if (!quiet) message.textContent = 'Please select a booking date.';
-            clearSearch('Pick a date (and a time) in Filters: the free rooms turn green on the map.');
+            clearSearch('Pick a date: the free rooms turn green on the map. Add a time under More filters to book straight from the map.');
             return false;
         }
         if ((startTime && !endTime) || (!startTime && endTime)) {
@@ -331,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 ? when + ': no free rooms. Try another time or fewer filters.'
                 : when + ': ' + count + ' free room' + (count === 1 ? '' : 's') + ', green on the map. '
                     + (startTime ? 'Click a green room name to book it.'
-                                 : 'Click a green room to see its free times, or pick a time to book directly.');
+                                 : 'Click a green room to see its free times, or add a time under More filters to book directly.');
 
             results.replaceChildren();
             if (count === 0) {
@@ -347,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // "Search Rooms" button: search, then fold the filters away so the map shows
+    // "Search Rooms" button: search, then fold the extra filters away so the map shows
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (await search(false)) {
@@ -356,9 +369,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Changing a filter searches again by itself (typing a room name only
-    // filters the map labels, see above, until a dropdown or date changes)
-    ['booking_date', 'start_time', 'end_time', 'attendee_count', 'floor'].forEach(function (id) {
+    // Changing a filter searches again by itself (while typing, a room name
+    // only filters the map labels, see above; it searches when you press
+    // Enter or leave the box)
+    ['booking_date', 'room_name', 'start_time', 'end_time', 'attendee_count', 'floor'].forEach(function (id) {
         document.getElementById(id).addEventListener('change', function () { search(true); });
     });
 });

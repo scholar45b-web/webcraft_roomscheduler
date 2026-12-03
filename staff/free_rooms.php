@@ -60,94 +60,100 @@ $page_title = 'Find Available Rooms';
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<!-- Layout: the 3D map is the main part of the page. The search form is
-     folded away behind the "Filters" button. After a date (and time) is
-     picked, rooms that are free turn green on the map, and clicking a
-     green room name opens its booking form. The same free rooms are also
-     listed as cards under the map. Script: assets/js/free_rooms.js -->
+<!-- Layout: the 3D map is the main part of the page. Top row of the
+     form (always visible): Booking Date, Room Name and the buttons. The
+     optional filters (times, attendees, floor) fold away behind "More
+     filters". After a date is picked, rooms that are free turn green on
+     the map; with a time picked too, clicking a green room name opens its
+     booking form. The free rooms are also listed as cards under the map.
+     Script: assets/js/free_rooms.js -->
 <h1>Find a room</h1>
 
-<div class="finder-bar">
-    <button type="button" class="btn" id="filterToggle"
-            aria-controls="freeRoomsForm" aria-expanded="false">Filters <span aria-hidden="true">&#9662;</span></button>
-    <p id="filterSummary" aria-live="polite">Open <strong>Filters</strong> and pick a date and time: the free rooms turn green on the map.</p>
-</div>
+<form id="freeRoomsForm" class="card finder-form">
 
-<form id="freeRoomsForm" class="card filters filters-wide" hidden>
+    <div class="finder-top">
+        <div class="form-row">
+            <label for="booking_date">Booking Date</label>
+            <input
+                type="date"
+                id="booking_date"
+                name="date"
+                min="<?= date('Y-m-d') ?>"
+                required
+            >
+        </div>
 
-    <div class="form-row">
-        <label for="booking_date">Booking Date</label>
-        <input
-            type="date"
-            id="booking_date"
-            name="date"
-            min="<?= date('Y-m-d') ?>"
-            required
-        >
+        <div class="form-row">
+            <label for="room_name">Room Name (Optional)</label>
+            <!-- list= shows the real room names as suggestions while typing -->
+            <input
+                type="search"
+                id="room_name"
+                name="room_name"
+                maxlength="100"
+                list="roomNameList"
+                placeholder="e.g. Tutorial"
+                autocomplete="off"
+            >
+            <datalist id="roomNameList">
+                <?php foreach ($activeRooms as $r): ?>
+                    <option value="<?= e($r['Room_Name']) ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+        </div>
+
+        <div class="form-row actions finder-buttons">
+            <button class="btn" type="submit">Search Rooms</button>
+            <button type="button" class="btn btn-secondary" id="filterToggle"
+                    aria-controls="moreFilters" aria-expanded="false">More filters <span aria-hidden="true">&#9662;</span></button>
+        </div>
     </div>
 
-    <div class="form-row">
-        <label for="start_time">Start Time (Optional)</label>
-        <!-- 24-hour times inside working hours only (time_options() in booking_rules.php) -->
-        <select id="start_time" name="start_time">
-            <option value="">Any time</option>
-            <?= time_options('', BOOKING_DAY_START, '16:30') ?>
-        </select>
-    </div>
+    <!-- Optional filters, hidden until "More filters" is pressed -->
+    <div id="moreFilters" class="finder-more" hidden>
+        <div class="form-row">
+            <label for="start_time">Start Time (Optional)</label>
+            <!-- 24-hour times inside working hours only (time_options() in booking_rules.php) -->
+            <select id="start_time" name="start_time">
+                <option value="">Any time</option>
+                <?= time_options('', BOOKING_DAY_START, '16:30') ?>
+            </select>
+        </div>
 
-    <div class="form-row">
-        <label for="end_time">End Time (Optional)</label>
-        <select id="end_time" name="end_time">
-            <option value="">Any time</option>
-            <?= time_options('', '08:30', BOOKING_DAY_END) ?>
-        </select>
-    </div>
+        <div class="form-row">
+            <label for="end_time">End Time (Optional)</label>
+            <select id="end_time" name="end_time">
+                <option value="">Any time</option>
+                <?= time_options('', '08:30', BOOKING_DAY_END) ?>
+            </select>
+        </div>
 
-    <div class="form-row">
-        <label for="attendee_count">Attendees (Optional)</label>
-        <input
-            type="number"
-            id="attendee_count"
-            name="attendee_count"
-            min="1"
-            placeholder="e.g. 20"
-        >
-    </div>
+        <div class="form-row">
+            <label for="attendee_count">Attendees (Optional)</label>
+            <input
+                type="number"
+                id="attendee_count"
+                name="attendee_count"
+                min="1"
+                placeholder="e.g. 20"
+            >
+        </div>
 
-    <div class="form-row">
-        <label for="floor">Floor (Optional)</label>
-        <select id="floor" name="floor">
-            <option value="">All floors</option>
-            <?php foreach ($floors as $f): ?>
-                <option value="<?= e($f) ?>"><?= e($f) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-
-    <div class="form-row">
-        <label for="room_name">Room Name (Optional)</label>
-        <!-- list= shows the real room names as suggestions while typing -->
-        <input
-            type="search"
-            id="room_name"
-            name="room_name"
-            maxlength="100"
-            list="roomNameList"
-            placeholder="e.g. Tutorial"
-            autocomplete="off"
-        >
-        <datalist id="roomNameList">
-            <?php foreach ($activeRooms as $r): ?>
-                <option value="<?= e($r['Room_Name']) ?>"></option>
-            <?php endforeach; ?>
-        </datalist>
-    </div>
-
-    <div class="form-row actions">
-        <button class="btn" type="submit">Search Rooms</button>
+        <div class="form-row">
+            <label for="floor">Floor (Optional)</label>
+            <select id="floor" name="floor">
+                <option value="">All floors</option>
+                <?php foreach ($floors as $f): ?>
+                    <option value="<?= e($f) ?>"><?= e($f) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
     </div>
 
 </form>
+
+<p id="filterSummary" class="finder-summary" aria-live="polite">Pick a date: the free rooms turn green on the map.
+    Add a time under <strong>More filters</strong> to book straight from the map.</p>
 
 <p id="searchMessage" class="muted" aria-live="polite"></p>
 

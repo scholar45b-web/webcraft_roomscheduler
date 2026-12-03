@@ -43,16 +43,19 @@ document.querySelectorAll('form[data-autosubmit]').forEach(function (form) {
     var field = name && form.elements[name];
     if (field && field.focus) {
       field.focus();
-      if (field.type === 'text') field.setSelectionRange(field.value.length, field.value.length);
+      if (field.type === 'text' || field.type === 'search') field.setSelectionRange(field.value.length, field.value.length);
     }
   } catch (e) {}
 
+  // Boxes you type into wait for a pause; dropdowns and dates submit at once
+  function typedIn(el) { return ['text', 'number', 'search'].indexOf(el.type) !== -1; }
+
   form.addEventListener('change', function (ev) {
-    if (ev.target.type === 'text' || ev.target.type === 'number') return;   // these use the timer below
+    if (typedIn(ev.target)) return;   // these use the timer below
     submitFrom(ev.target);
   });
   form.addEventListener('input', function (ev) {
-    if (ev.target.type !== 'text' && ev.target.type !== 'number') return;
+    if (!typedIn(ev.target)) return;
     clearTimeout(timer);
     timer = setTimeout(function () { submitFrom(ev.target); }, 600);   // wait until typing pauses
   });

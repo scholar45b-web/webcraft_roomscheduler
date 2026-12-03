@@ -6,10 +6,14 @@
  *         GET room   (Room_ID, optional)
  *         GET date   (YYYY-MM-DD, optional)
  *         GET sort   = date (default) | room | queued
+ *         GET q      (search text, optional: title, requester name/email,
+ *                     room code/name, special requests or booking number)
  * TABLE:  READ Booking JOIN User (requester) JOIN Room
  *         LEFT JOIN Booking_Approval + User (the admin who decided)
  * OUT:    a table of bookings. Each Pending row has a Remarks box with
  *         Approve / Reject buttons that post to request_decide.php.
+ *         Reject needs remarks: requests.js stops the click if the box is
+ *         empty, and request_decide.php checks it again on the server.
  *
  * Two warnings are worked out for every Pending row:
  *   - Clash:    an APPROVED booking already overlaps it, so it can't be
@@ -38,6 +42,9 @@ if (!$d || $d->format('Y-m-d') !== $date) {
     $date = '';
 }
 
+// Search text: trimmed, at most 100 characters
+$q = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 100) : '';
+
 // The ORDER BY text comes from this fixed list, never from the user, so it
 // is safe to add to the SQL (ORDER BY can't use a ? placeholder).
 $sorts = [
@@ -51,7 +58,7 @@ if (!isset($sorts[$sort])) {
 }
 
 // The current filters, so the decide form can send the admin back to the same view.
-$filters = array_filter(['status' => $status, 'room' => $roomId ?: '', 'date' => $date, 'sort' => $sort]);
+$filters = array_filter(['status' => $status, 'q' => $q, 'room' => $roomId ?: '', 'date' => $date, 'sort' => $sort]);
 
 // ---------- 2. The bookings ----------
 $sql = "SELECT b.Booking_ID, b.Booking_Title, b.Booking_Date,
@@ -113,6 +120,16 @@ if ($date !== '') {
     $types .= 's';
     $params[] = $date;
 }
+if ($q !== '') {
+    // One LIKE pattern checked against several columns. addcslashes: a typed
+    // % or _ is searched for literally instead of acting as a wildcard.
+    $like = '%' . addcslashes($q, '%_\\') . '%';
+    $sql .= ' AND (b.Booking_Title LIKE ? OR u.User_Full_Name LIKE ? OR u.User_Email LIKE ?
+                OR r.Room_Code LIKE ? OR r.Room_Name LIKE ? OR b.Booking_Special_Requests LIKE ?
+                OR b.Booking_ID = ?)';
+    $types .= 'ssssssi';
+    array_push($params, $like, $like, $like, $like, $like, $like, ctype_digit($q) ? (int)$q : 0);
+}
 $sql .= ' ORDER BY ' . $sorts[$sort][1];
 
 $stmt = $conn->prepare($sql);
@@ -153,6 +170,11 @@ require __DIR__ . '/../includes/header.php';
 <!-- data-autosubmit (filters.js): changing a filter reloads the list at once -->
 <form class="card filters filters-wide" method="get" data-autosubmit>
   <input type="hidden" name="status" value="<?= e($status) ?>">
+  <div class="form-row filter-search">
+    <label for="q">Search</label>
+    <input type="search" id="q" name="q" value="<?= e($q) ?>" maxlength="100" autocomplete="off"
+           placeholder="Title, staff name or email, room, or booking number">
+  </div>
   <div class="form-row">
     <label for="room">Room</label>
     <select id="room" name="room">
@@ -245,14 +267,15 @@ require __DIR__ . '/../includes/header.php';
                 <input type="hidden" name="id" value="<?= e($b['Booking_ID']) ?>">
                 <input type="hidden" name="back" value="<?= e(http_build_query($filters)) ?>">
                 <input type="text" name="remarks" maxlength="255" placeholder="Remarks (required to reject)"
+                       data-remarks
                        aria-label="Remarks for booking <?= e($b['Booking_ID']) ?>">
                 <div class="actions">
                   <?php if ($canApprove): ?>
                     <button class="btn btn-small" type="submit" name="decision" value="approve"
-                            onclick="return confirm('Approve this booking?')">Approve</button>
+                            data-confirm="Approve this booking?">Approve</button>
                   <?php endif; ?>
                   <button class="btn btn-small btn-danger" type="submit" name="decision" value="reject"
-                          onclick="return confirm('Reject this booking? This is final.')">Reject</button>
+                          data-needs-remarks data-confirm="Reject this booking? This is final.">Reject</button>
                 </div>
               </form>
             <?php elseif ($b['Admin_Name']): ?>
@@ -273,4 +296,5 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <script src="<?= e(url('assets/js/filters.js')) ?>"></script>
+<script src="<?= e(url('assets/js/requests.js')) ?>"></script>
 <?php require __DIR__ . '/../includes/footer.php';
