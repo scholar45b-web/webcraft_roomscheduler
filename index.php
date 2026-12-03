@@ -26,6 +26,10 @@ if ($msg === 'login') {
 $page_title = 'Log in';
 require __DIR__ . '/includes/header.php';
 ?>
+<!-- Two columns on tablet/desktop: the form left, a picture right.
+     On a phone only the form shows (see .login-layout in base.css). -->
+<div class="login-layout">
+<div class="login-main">
 <h1>Log in</h1>
 <form class="card form-narrow" method="post" action="<?= e(url('auth/login.php')) ?>">
   <?= csrf_field() ?>
@@ -45,6 +49,12 @@ require __DIR__ . '/includes/header.php';
   </div>
 </form>
 <p class="muted">Accounts are created by the faculty admin. Contact the faculty office if you need one.</p>
+</div>
+<?php // alt="": the picture is decoration only, so screen readers skip it ?>
+<figure class="login-art">
+  <img src="<?= e(url('assets/img/login-calendar.jpg')) ?>" alt="" width="288" height="458">
+</figure>
+</div>
 <?php
 clear_old();
 require __DIR__ . '/includes/footer.php';

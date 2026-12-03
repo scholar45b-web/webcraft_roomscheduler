@@ -55,7 +55,7 @@ main.container { padding-bottom: var(--space-5); }
 .nav { background: var(--c-primary); color: #fff; }
 .nav-inner {
   display: flex;
-  flex-wrap: wrap;               /* links drop to a new line on phones */
+  flex-wrap: nowrap;             /* brand left, Menu button right */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -63,10 +63,37 @@ main.container { padding-bottom: var(--space-5); }
   padding-bottom: var(--space-2);
 }
 .brand { color: #fff; font-weight: 700; text-decoration: none; }
-.nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-.nav-links a { color: #fff; text-decoration: none; padding: var(--space-1) 0; }
-.nav-links a:hover { text-decoration: underline; }
-.nav-user { color: #dce8f7; font-size: 0.9rem; }
+
+/* "Menu" dropdown (a <details> element): the button stays in the bar,
+   the links open in a white panel under it, on every screen size. */
+.nav-menu { position: relative; }
+.nav-menu summary {
+  list-style: none;                       /* hide the default triangle */
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 6px;
+  color: #fff; font-weight: 600; cursor: pointer; user-select: none;
+}
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu summary::after { content: "\25BE"; }          /* ▾ */
+.nav-menu[open] summary::after { content: "\25B4"; }    /* ▴ */
+.nav-menu summary:hover { background: rgba(255, 255, 255, 0.12); }
+.nav-count {                                           /* "3 things waiting" bubble */
+  min-width: 1.4em; padding: 0 0.4em; border-radius: 999px;
+  background: #fff; color: var(--c-primary); font-size: 0.8rem; text-align: center;
+}
+.nav-links {
+  position: absolute; right: 0; top: calc(100% + var(--space-2)); z-index: 50;
+  display: flex; flex-direction: column;
+  min-width: 220px; max-width: calc(100vw - 2 * var(--space-3));
+  padding: var(--space-2) 0;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(29, 35, 48, 0.18);
+}
+.nav-links a { color: var(--c-text); text-decoration: none; padding: var(--space-2) var(--space-3); }
+.nav-links a:hover { background: var(--c-bg); }
+.nav-links a[aria-current="page"] { color: var(--c-primary); font-weight: 700; border-left: 3px solid var(--c-primary); }
+.nav-user { color: var(--c-muted); font-size: 0.9rem; border-top: 1px solid var(--c-border); margin-top: var(--space-1); }
 
 .site-footer { color: var(--c-muted); font-size: 0.85rem; padding: var(--space-4) 0; }
 
@@ -203,4 +230,137 @@ fieldset.form-row legend { font-weight: 600; margin-bottom: var(--space-1); padd
   /* Find a room has 6 fields: 3 per row, the button on its own row */
   .filters-wide { grid-template-columns: repeat(3, 1fr); }
   .filters-wide .actions { grid-column: 1 / -1; }
+}
+
+/* ---------- Login page: form left, picture right ----------
+   Phone: the picture is hidden, so the form is the first thing on screen.
+   Tablet/desktop: two columns, the picture centred in the right one. */
+.login-art { display: none; }
+@media (min-width: 768px) {
+  .login-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: center;
+  }
+  .login-art { display: block; margin: var(--space-4) 0; justify-self: center; }   /* space so it doesn't touch the nav bar */
+  .login-art img {
+    display: block; max-width: 100%; height: auto;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(29, 35, 48, 0.15);
+  }
+}
+
+/* ---------- My bookings (staff): cyan theme + phone "app" layout ----------
+   <body class="theme-cyan"> is set by staff/my_bookings.php only.
+   Phone (default): stats row, a card list, an "Add booking" bar fixed at
+   the bottom, a floating "..." menu (Back / Home / Exit) and a "Filter"
+   tab on the left edge that slides in the Upcoming / Past / All drawer.
+   Tablet/desktop (768px+): the normal table and filter row come back. */
+.theme-cyan {
+  --c-bg: #effbfb;             /* page background: very light cyan */
+  --c-primary: #2a9d95;        /* buttons and links: teal */
+  --c-primary-dark: #1f6f68;
+  --c-border: #cfe6e6;
+}
+.theme-cyan .nav { background: #fff; border-bottom: 1px solid var(--c-border); }
+.theme-cyan .brand { color: var(--c-primary-dark); }
+.theme-cyan .nav-menu summary { color: var(--c-primary-dark); border-color: var(--c-border); }
+.theme-cyan .nav-menu summary:hover { background: #e3f6f5; }
+.theme-cyan .nav-count { background: var(--c-primary); color: #fff; }
+.theme-cyan .btn-secondary:hover { background: #e3f6f5; }
+.theme-cyan th { background: #e3f6f5; }
+
+.bk-today { margin: calc(-1 * var(--space-2)) 0 0; }
+.bk-desktop { display: none; }                 /* desktop-only bits */
+
+.bk-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding-bottom: var(--space-3); border-bottom: 1px solid var(--c-border);
+}
+.bk-stat-value { display: block; font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.bk-stat-label { font-size: 0.8rem; color: var(--c-muted); }
+.bk-heading h2 { margin-top: var(--space-3); }
+
+/* Card list: one booking per block, a thin line between them */
+.bk-list { list-style: none; margin: 0; padding: 0; }
+.bk-item { padding: var(--space-3) 0; border-bottom: 1px solid var(--c-border); }
+.bk-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.bk-time { font-size: 0.8rem; font-weight: 600; }
+.bk-room h3 { margin: var(--space-1) 0; font-size: 1.25rem; }
+.bk-sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
+.bk-remark { font-style: italic; }
+.bk-bin { background: none; border: 0; padding: var(--space-1); color: var(--c-text); cursor: pointer; }
+.bk-bin:hover { color: var(--c-danger); }
+
+/* "Add booking" bar, always at the bottom of the phone screen */
+body.theme-cyan { padding-bottom: 5.5rem; }   /* so the bar never covers the last booking */
+.theme-cyan main.container { padding-left: 2.75rem; }   /* room for the Filter tab on the left edge */
+.theme-cyan .site-footer { display: none; }             /* phone: the bar replaces the footer */
+.bk-bottom-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  padding: var(--space-3);
+  background: rgba(239, 251, 251, 0.95); border-top: 1px solid var(--c-border);
+}
+.bk-add { display: block; text-align: center; padding: 0.8rem; border-radius: var(--radius); }
+
+/* Floating "..." menu (bottom right, above the bar) */
+.fab {
+  position: fixed; right: var(--space-3); bottom: 6rem; z-index: 30;
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2);
+}
+.fab-toggle {
+  width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--c-primary-dark); color: #fff; font-size: 1.6rem; line-height: 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.fab .fab-x { display: none; font-size: 2.2rem; }
+.fab.open .fab-toggle { background: #8e2a2a; }    /* dark red "close" button */
+.fab.open .fab-dots { display: none; }
+.fab.open .fab-x { display: inline; }
+.fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.fab-menu[hidden] { display: none; }               /* display:flex would otherwise beat "hidden" */
+.fab-item {
+  min-width: 120px; padding: 0.6rem 1.2rem; border: 0; border-radius: 999px;
+  font: inherit; font-weight: 600; color: #fff; text-decoration: none; text-align: left;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.fab-back { background: #7fb3e0; }
+.fab-home { background: #a9a92a; }
+.fab-exit { background: #c43c57; }
+
+/* "Filter" tab on the left edge + the drawer it opens */
+.bk-filter-tab {
+  position: fixed; left: 0; top: 50%; z-index: 30;
+  transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl;
+  padding: var(--space-3) var(--space-2); border: 0; border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--c-primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.bk-filter-panel {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+  width: min(260px, 80vw); padding: var(--space-4) var(--space-3);
+  background: var(--c-surface); box-shadow: 4px 0 16px rgba(0, 0, 0, 0.2);
+  transform: translateX(-105%); transition: transform 0.2s ease;
+}
+.bk-filter-panel.open { transform: none; }
+.bk-filter-panel .actions { flex-direction: column; }
+.bk-filter-title { font-weight: 700; margin-top: 0; }
+.bk-backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.3); }
+
+@media (min-width: 768px) {
+  body.theme-cyan { padding-bottom: 0; }
+  .theme-cyan main.container { padding-left: var(--space-3); }
+  .theme-cyan .site-footer { display: block; }
+  .bk-desktop { display: block; }
+  .bk-stats .bk-desktop { display: block; }
+  .bk-stats { grid-template-columns: repeat(4, minmax(0, 160px)); }
+  .toolbar .bk-desktop { display: inline-block; }
+  .bk-list, .bk-bottom-bar, .fab, .bk-filter-tab, .bk-filter-title { display: none; }
+  .bk-backdrop { display: none !important; }
+  /* The drawer becomes the normal button row again */
+  .bk-filter-panel {
+    position: static; width: auto; padding: 0; transform: none;
+    background: none; box-shadow: none; transition: none;
+  }
+  .bk-filter-panel .actions { flex-direction: row; }
 }
